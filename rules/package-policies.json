@@ -1,0 +1,133 @@
+{
+  "_meta": {
+    "version": "0.1.0",
+    "authority": "level-2",
+    "description": "Package conflict modes and preferred library policies. Level 2 = policy-based, only enforced if the package is listed here. Unknown packages = follow user freely.",
+    "updatedAt": "2026-02-24",
+    "week": "Week 1 Day 3 skeleton — full 16 categories authored in Week 5",
+    "conflictModes": {
+      "strict":   "Refuse to use the non-standard package. Block and explain why.",
+      "warn":     "Use MCP-preferred package for new code. Notify user of the conflict.",
+      "adaptive": "Detect what is already in the project and follow it without comment.",
+      "ask":      "Pause and ask the user before proceeding. Act based on user answer."
+    }
+  },
+
+  "unknownPackageRule": "follow-user-freely",
+  "unknownPackageRuleNote": "If a package or tool is NOT listed in the categories below, the AI must not interfere. Follow the user's choice freely. No warning, no question, no conflict — just execute.",
+
+  "categories": {
+    "stateManagement": {
+      "preferred": "@reduxjs/toolkit",
+      "conflictMode": "strict",
+      "alternatives": [],
+      "forbidden": [
+        {
+          "package": "zustand+redux-mixed",
+          "blockMessage": "Mixing Zustand and Redux creates two state systems in one app — this is an anti-pattern. Choose one: RTK (Redux + RTK Query) OR Zustand + React Query."
+        }
+      ],
+      "notes": "RTK Query requires Redux Toolkit. If switching to Zustand, RTK Query must also be replaced with @tanstack/react-query. AI must ask user before suggesting this migration."
+    },
+
+    "httpClient": {
+      "preferred": "axios (REST) / native fetch (SSE)",
+      "conflictMode": "strict",
+      "alternatives": [],
+      "forbidden": [
+        {
+          "package": "axios-for-sse",
+          "blockMessage": "Axios buffers the full response body and cannot handle streaming. Use native fetch() or EventSource for SSE endpoints."
+        }
+      ],
+      "splitRule": {
+        "REST_API": { "required": "axios", "mode": "strict" },
+        "SSE_streams": { "required": "native fetch or EventSource", "mode": "strict" },
+        "WebSocket": { "required": "native WebSocket", "mode": "strict" }
+      },
+      "notes": "This is a hard split rule. Axios for REST calls. Native fetch/EventSource for SSE. No exceptions."
+    },
+
+    "css": {
+      "preferred": "tailwindcss",
+      "conflictMode": "ask",
+      "askMessage": "Your project uses a different CSS approach. The MCP standard is Tailwind CSS. Should I use Tailwind for this component? (yes / no)",
+      "alternatives": ["sass/scss"],
+      "forbidden": [],
+      "notes": "Always check Tailwind version in package.json before generating Tailwind code. v2/v3/v4 have different config and class syntax."
+    },
+
+    "dataFetching": {
+      "preferred": "@reduxjs/toolkit (RTK Query)",
+      "conflictMode": "strict",
+      "alternatives": [],
+      "forbidden": [
+        {
+          "package": "@tanstack/react-query + redux-toolkit mixed",
+          "blockMessage": "Do not mix RTK Query with React Query. If using RTK Query, all API calls must go through RTK slices. If using React Query, remove RTK Query dependency."
+        }
+      ],
+      "notes": "RTK Query is built into Redux Toolkit. No separate data-fetching lib is needed."
+    },
+
+    "formManagement": {
+      "preferred": "formik",
+      "conflictMode": "warn",
+      "preferredPattern": "useFormik hook (not <Formik> component wrapper)",
+      "alternatives": ["react-hook-form"],
+      "forbidden": [],
+      "notes": "Formik with useFormik hook is the preferred pattern. react-hook-form is an acceptable alternative. If project already uses either, follow the project (adaptive within warn)."
+    },
+
+    "validation": {
+      "preferred": "zod",
+      "conflictMode": "warn",
+      "alternatives": ["yup"],
+      "forbidden": [],
+      "notes": "Zod for TypeScript-first validation. Yup is acceptable (pairs well with Formik). If project uses yup, continue using yup."
+    },
+
+    "dateHandling": {
+      "preferred": "date-fns",
+      "conflictMode": "warn",
+      "alternatives": ["dayjs"],
+      "forbidden": [
+        {
+          "package": "moment",
+          "blockMessage": "moment.js is officially deprecated (2020), weighs ~300KB, is not tree-shakeable, and has a mutable API that causes subtle React state bugs. Use date-fns instead."
+        }
+      ],
+      "notes": "moment.js is forbidden — always block it and explain why. date-fns is tree-shakeable and TS-first."
+    },
+
+    "notifications": {
+      "preferred": "sonner",
+      "conflictMode": "ask",
+      "askMessage": "Your project uses a different toast/notification library. The MCP standard is Sonner. Should I use Sonner instead? (yes / no)",
+      "alternatives": ["react-hot-toast"],
+      "forbidden": [],
+      "notes": "If user says no, follow the project's existing toast library (adaptive fallback)."
+    },
+
+    "icons": {
+      "preferred": "lucide-react",
+      "conflictMode": "warn",
+      "alternatives": ["react-icons"],
+      "forbidden": [],
+      "notes": "lucide-react is lightweight and tree-shakeable. If project already uses another icon lib, warn but continue."
+    },
+
+    "linting": {
+      "preferred": "eslint + prettier",
+      "conflictMode": "warn",
+      "alternatives": [],
+      "forbidden": [
+        {
+          "package": "tslint",
+          "blockMessage": "tslint is officially deprecated. Use eslint with @typescript-eslint instead."
+        }
+      ],
+      "notes": "tslint is forbidden — deprecated since 2019."
+    }
+  }
+}
