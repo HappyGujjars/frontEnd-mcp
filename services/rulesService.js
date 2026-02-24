@@ -1,6 +1,7 @@
 "use strict"
 
 const path = require("path")
+const paths = require("../config/paths")
 
 // ---------------------------------------------------------------------------
 // rulesService — In-memory rules loader
@@ -24,7 +25,8 @@ const path = require("path")
 // Note: Architecture rules (Level 1) can NEVER be overridden at any level.
 // ---------------------------------------------------------------------------
 
-const RULES_DIR = path.resolve(__dirname, "../rules")
+// Paths come from config/paths.js — never call path.resolve() directly in services
+const RULES_DIR = paths.rulesDir
 
 /**
  * Load a JSON rule file from the rules/ directory.

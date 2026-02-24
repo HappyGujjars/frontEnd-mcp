@@ -2,20 +2,28 @@
 
 const express = require("express")
 const cors = require("cors")
+const constants = require("./config/constants")
 const rulesService = require("./services/rulesService")
+const promptsService = require("./services/promptsService")
 
 const app = express()
-const PORT = 4000
+const PORT = constants.PORT
 
 // ---------------------------------------------------------------------------
-// Bootstrap — verify rules load cleanly at startup.
-// If rules are broken, we want a loud crash here rather than a silent failure
-// when the first API consumer asks for context.
+// Bootstrap — verify all services load cleanly at startup.
+// Broken rules or a missing prompt file = loud crash here, not a silent
+// failure when the first API consumer asks for context.
 // ---------------------------------------------------------------------------
 
 const ruleVersions = rulesService.getRuleVersions()
+const promptMeta = promptsService.getPromptMetadata()
+
+console.log(`[MCP] ${constants.MCP_NAME} v${constants.MCP_VERSION} starting...`)
 console.log(
-  `[MCP] Rules loaded — architecture v${ruleVersions.architectureVersion} | package-policies v${ruleVersions.packagePoliciesVersion}`,
+  `[MCP] Rules loaded     — architecture v${ruleVersions.architectureVersion} | package-policies v${ruleVersions.packagePoliciesVersion}`,
+)
+console.log(
+  `[MCP] Prompt loaded    — ${promptMeta.filename} (${promptMeta.sizeBytes} bytes)`,
 )
 
 // ---------------------------------------------------------------------------
@@ -41,7 +49,12 @@ app.use(express.json())
 
 // Health check
 app.get("/health", (req, res) => {
-  res.status(200).send("MCP Running")
+  res.status(200).json({
+    status: "ok",
+    message: "MCP Running",
+    version: constants.MCP_VERSION,
+    name: constants.MCP_NAME,
+  })
 })
 
 // ---------------------------------------------------------------------------
@@ -57,6 +70,6 @@ app.get("/health", (req, res) => {
 // ---------------------------------------------------------------------------
 
 app.listen(PORT, () => {
-  console.log(`[MCP] Server running at http://localhost:${PORT}`)
-  console.log(`[MCP] Health check: http://localhost:${PORT}/health`)
+  console.log(`[MCP] Server running at http://${constants.HOST}:${PORT}`)
+  console.log(`[MCP] Health check:   http://${constants.HOST}:${PORT}/health`)
 })

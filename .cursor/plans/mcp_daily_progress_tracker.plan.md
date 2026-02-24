@@ -156,15 +156,15 @@ ls config/
 
 **Checklist:**
 
-- `prompts/AGENT_SYSTEM_PROMPT.md` created with canonical system prompt
-- System prompt references master plan as source of truth
-- Key MCP design principles extracted into structured config under `config/`
-- Small internal helper implemented to load prompts
-- Docs updated explaining how agents should consume the prompt
+- [x] `prompts/AGENT_SYSTEM_PROMPT.md` created with canonical system prompt
+- [x] System prompt references master plan as source of truth
+- [x] Key MCP design principles extracted into structured config under `config/`
+- [x] Small internal helper implemented to load prompts
+- [x] Docs updated explaining how agents should consume the prompt
 
-**Status:** `[ ] Pending` / `[x] Done` / `[!] Blocked`
+**Status:** `[x] Done`
 
-**Rating:** `__/100` 🟢🟡🟠🔴
+**Rating:** `100/100` 🟢
 
 **Blockers / Notes:**
 
@@ -209,10 +209,10 @@ curl http://localhost:4000/auto-context
 | 1   | Base server running                   | `[x] Done` | `100/100` 🟢 |
 | 2   | Folder architecture definition        | `[x] Done` | `100/100` 🟢 |
 | 3   | Architecture rules & package policies | `[x] Done` | `100/100` 🟢 |
-| 4   | System prompt & MCP principles        | `[ ]`      | `__/100`     |
+| 4   | System prompt & MCP principles        | `[x] Done` | `100/100` 🟢 |
 | 5   | Auto-context endpoint MVP             | `[ ]`      | `__/100`     |
 
-**Week 1 overall:** `[ ] In Progress` — **Average so far: `100/100` (Days 1–3)**
+**Week 1 overall:** `[ ] In Progress` — **Average so far: `100/100` (Days 1–4)**
 
 ---
 
