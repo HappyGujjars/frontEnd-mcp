@@ -74,3 +74,43 @@ if (
   console.error("TEST 9 contextPipeline ❌ templates missing from auto-context")
   process.exit(1)
 }
+
+// Week 4, Day 1 Unit Test
+const pr = require("./services/packageReader")
+const mockPath = __dirname // Test by reading our own package.json
+const pkgMeta = pr.getPackageIntelligence(mockPath)
+
+if (pkgMeta.isAvailable && pkgMeta.payload && pkgMeta.payload.dependencies) {
+  console.log(
+    "TEST 10 packageReader ✅ correctly parsed package.json dependencies",
+  )
+} else {
+  console.error("TEST 10 packageReader ❌ failed to parse package.json")
+  process.exit(1)
+}
+
+const emptyMeta = pr.getPackageIntelligence("/tmp/fake-dir-that-does-not-exist")
+if (!emptyMeta.isAvailable && emptyMeta.payload === null) {
+  console.log(
+    "TEST 11 packageReader ✅ gracefully handled missing package.json",
+  )
+} else {
+  console.error("TEST 11 packageReader ❌ crashed or failed to fail safely")
+  process.exit(1)
+}
+
+// Week 4, Day 2 Unit Test (Framework Detection Engine)
+const ptd = require("./services/projectTypeDetector")
+ptd.init()
+
+// We test against our own directory. Since frontend_mcp does not have 'react' in its package.json,
+// it should safely fallback to UNKNOWN.
+const fakeProjectResult = ptd.detect(__dirname)
+if (fakeProjectResult === c.PROJECT_TYPES.UNKNOWN) {
+  console.log(
+    "TEST 12 projectTypeDetector ✅ smoothly fell back to 'unknown' for non-react project",
+  )
+} else {
+  console.error("TEST 12 projectTypeDetector ❌ failed fallback handling")
+  process.exit(1)
+}

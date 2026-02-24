@@ -407,9 +407,10 @@ Centralized registry for all API endpoint URLs. One file for the entire project.
 
 #### Day 2 — Framework detection logic
 
-- Implement **React-only detection first**, with a safe fallback to `unknown`
-- Map detections to a `projectType` enum (start with: `react`, `unknown`; add more later)
-- Store detection result in a structured context field designed for future expansion
+- Implement an extensible **Strategy/Registry Pattern** using isolated detectors in `services/detectors/`.
+- **React detection implemented first**, mapped via a weighted scale with a safe fallback to `unknown`.
+- `projectType` enum created: `react`, `unknown` (easily extendable without codebase modification).
+- Store detection result in a structured context field designed for future expansion.
 
 #### Day 3 — Dynamic context switching
 
@@ -784,13 +785,13 @@ Lower numbers = lower priority. Higher numbers win.
 
 ## 5. Current Status — What Is Left
 
-**Active phase:** Week 4, Day 1
+**Active phase:** Week 4, Day 3
 
-**Today’s task (Day 1):**
+**Today’s task (Day 3):**
 
-1. Create `services/packageReader.js`
-2. Safely parse a project's `package.json`
-3. Cache the dependencies list in memory
+1. Adjust context pipeline to branch behavior based on `projectType`.
+2. Ensure React adapter rules/templates/prompts are dynamically selected if detected.
+3. Hook intelligence engine squarely into `GET /auto-context`.
 
 **Target structure (end of Week 3):**
 

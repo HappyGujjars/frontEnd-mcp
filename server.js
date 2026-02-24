@@ -58,6 +58,16 @@ console.log(
 
 templatesService.init()
 
+// Load Intelligence Engine
+const projectTypeDetector = require("./services/projectTypeDetector")
+projectTypeDetector.init()
+if (workspaceService.getWorkspaceMeta().isConfigured) {
+  const detectedType = projectTypeDetector.detect(
+    workspaceService.getWorkspaceMeta().path,
+  )
+  console.log(`[MCP] Detected project type: ${detectedType}`)
+}
+
 // ---------------------------------------------------------------------------
 // Middleware
 // ---------------------------------------------------------------------------

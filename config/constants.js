@@ -25,6 +25,12 @@ const constants = {
 
   // API
   API_PREFIX: "", // No prefix for now. Future: "/api/v1"
+
+  // Intelligence Enums
+  PROJECT_TYPES: {
+    REACT: "react",
+    UNKNOWN: "unknown",
+  },
 }
 
 module.exports = constants
