@@ -32,13 +32,38 @@ curl http://localhost:4000/health
 
 ## API Endpoints
 
-| Method | Endpoint         | Status          | Description                            |
-| ------ | ---------------- | --------------- | -------------------------------------- |
-| `GET`  | `/health`        | ✅ Live         | Health check — returns `"MCP Running"` |
-| `GET`  | `/auto-context`  | 🔜 Week 1 Day 5 | Full structured context for AI agents  |
-| `GET`  | `/rules`         | 🔜 Week 5       | Full rules payload                     |
-| `GET`  | `/templates`     | 🔜 Week 3       | List all code templates                |
-| `GET`  | `/templates/:id` | 🔜 Week 3       | Fetch a specific template              |
+| Methods | Endpoint         | Status          | Description                            |
+| ------- | ---------------- | --------------- | -------------------------------------- |
+| `GET`   | `/health`        | ✅ Live         | Health check — returns `"MCP Running"` |
+| `GET`   | `/auto-context`  | ✅ Live         | Full structured context for AI agents  |
+| `GET`   | `/rules`         | ⏳ Pending Wk 5 | Full rules payload                     |
+| `GET`   | `/templates`     | ✅ Live         | List all code templates                |
+| `GET`   | `/templates/:id` | ✅ Live         | Fetch a specific template              |
+
+### 💻 CLI Script
+
+The local MCP can also execute natively to drop a canonical `context.json` specifically inside your own external projects instantly without using HTTP.
+
+```bash
+# In the frontend-mcp root directory
+npm run generate:context -- --workspace=/path/to/my-other-project
+```
+
+This automatically produces `/path/to/my-other-project/.mcp/context.json` for Copilot or Cursor to ingest!
+
+### `/auto-context` Payload Example
+
+```json
+{
+  "_meta": {
+    "version": "0.1.0",
+    "generatedAt": "2026-02-24T15:00:00.000Z"
+  },
+  "project": { "type": "react", "status": "static" },
+  "rules": { ... },
+  "systemPrompt": { ... }
+}
+```
 
 ---
 
@@ -72,10 +97,10 @@ frontend_mcp/
 ├── templates/                       → Code generation templates
 │   ├── README.md
 │   └── services/                    → Shared service-layer templates (Week 3)
-│       ├── axiosBaseQuery.ts.template
-│       ├── sseHandler.ts.template
-│       ├── featureApi.ts.template
-│       └── apiUrls.ts.template
+│       ├── axiosBaseQuery.json
+│       ├── sseHandler.json
+│       ├── featureApi.json
+│       └── apiUrls.json
 │
 ├── prompts/                         → Agent system prompts
 │   ├── README.md
@@ -129,9 +154,9 @@ frontend_mcp/
 
 | Week       | Goal                                                                   | Status        |
 | ---------- | ---------------------------------------------------------------------- | ------------- |
-| **Week 1** | MCP Foundation — server, folder arch, rules skeleton, context endpoint | 🔄 **Active** |
-| **Week 2** | Auto AI Integration — `.mcp/context.json`, workspace awareness         | ⏳ Pending    |
-| **Week 3** | Template Engine — component/form/hook/service templates, template API  | ⏳ Pending    |
-| **Week 4** | Project Intelligence — `package.json` reader, framework detection      | ⏳ Pending    |
+| **Week 1** | MCP Foundation — server, folder arch, rules skeleton, context endpoint | ✅ **Done**   |
+| **Week 2** | Auto AI Integration — `.mcp/context.json`, workspace awareness         | ✅ **Done**   |
+| **Week 3** | Template Engine — component/form/hook/service templates, template API  | ✅ **Done**   |
+| **Week 4** | Project Intelligence — `package.json` reader, framework detection      | 🔄 **Active** |
 | **Week 5** | AI Guardrails — validation engine, rules system, conflict resolution   | ⏳ Pending    |
 | **Week 6** | Platform Mode — versioned context, overrides, logging, optimization    | ⏳ Pending    |

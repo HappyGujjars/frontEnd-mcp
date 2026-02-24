@@ -5,9 +5,24 @@ const cors = require("cors")
 const constants = require("./config/constants")
 const rulesService = require("./services/rulesService")
 const promptsService = require("./services/promptsService")
+const workspaceService = require("./services/workspaceService")
+const templatesService = require("./services/templatesService")
+const contextPipeline = require("./core/contextPipeline")
 
 const app = express()
 const PORT = constants.PORT
+
+// ---------------------------------------------------------------------------
+// Parse Workspace Argument
+// ---------------------------------------------------------------------------
+// Provide path via CLI arg or ENV
+const args = process.argv.slice(2)
+let targetWorkspace = process.env.WORKSPACE_PATH || null
+const workspaceArg = args.find((a) => a.startsWith("--workspace="))
+if (workspaceArg) {
+  targetWorkspace = workspaceArg.split("=")[1]
+}
+workspaceService.init(targetWorkspace)
 
 // ---------------------------------------------------------------------------
 // Bootstrap — verify all services load cleanly at startup.
@@ -15,6 +30,21 @@ const PORT = constants.PORT
 // failure when the first API consumer asks for context.
 // ---------------------------------------------------------------------------
 
+const fs = require("fs")
+const paths = require("./config/paths")
+
+// 1. Verify critical directories exist
+const requiredDirs = [paths.rulesDir, paths.promptsDir]
+for (const dir of requiredDirs) {
+  if (!fs.existsSync(dir)) {
+    console.warn(`[MCP WARNING] Required directory missing: ${dir}`)
+    console.warn(
+      `[MCP WARNING] The server may crash if required files are missing.`,
+    )
+  }
+}
+
+// 2. Load services
 const ruleVersions = rulesService.getRuleVersions()
 const promptMeta = promptsService.getPromptMetadata()
 
@@ -25,6 +55,8 @@ console.log(
 console.log(
   `[MCP] Prompt loaded    — ${promptMeta.filename} (${promptMeta.sizeBytes} bytes)`,
 )
+
+templatesService.init()
 
 // ---------------------------------------------------------------------------
 // Middleware
@@ -60,10 +92,38 @@ app.get("/health", (req, res) => {
 // ---------------------------------------------------------------------------
 // Future routes (stubs — implemented in later weeks)
 // ---------------------------------------------------------------------------
-// GET /auto-context  → Week 1 Day 5  (wires rulesService + promptsService)
+// Auto-context endpoint (Week 1 Day 5)
+// Provides a unified JSON payload containing rules and prompt metadata.
+app.get("/auto-context", (req, res) => {
+  const payload = contextPipeline.generate()
+  res.status(200).json(payload)
+})
+
 // GET /rules         → Week 5        (full rules payload)
-// GET /templates     → Week 3
-// GET /templates/:id → Week 3
+
+// ---------------------------------------------------------------------------
+// Template API Endpoints (Week 3, Day 3)
+// ---------------------------------------------------------------------------
+
+// List all templates (lightweight)
+app.get("/templates", (req, res) => {
+  const templates = templatesService.getAllTemplates()
+  res.status(200).json({ templates })
+})
+
+// Fetch single template definition by ID
+app.get("/templates/:id", (req, res) => {
+  const templateId = req.params.id
+  const templateObj = templatesService.getTemplateById(templateId)
+
+  if (!templateObj) {
+    return res
+      .status(404)
+      .json({ error: `Template '${templateId}' not found.` })
+  }
+
+  res.status(200).json(templateObj)
+})
 
 // ---------------------------------------------------------------------------
 // Start server

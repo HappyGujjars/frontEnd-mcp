@@ -15,7 +15,18 @@
   },
 
   "src": {
-    "required": ["components", "pages", "services", "store", "hooks", "utils", "types", "constants", "styles", "assets"],
+    "required": [
+      "components",
+      "pages",
+      "services",
+      "store",
+      "hooks",
+      "utils",
+      "types",
+      "constants",
+      "styles",
+      "assets"
+    ],
     "optional": ["contexts", "layouts", "guards"],
     "forbidden": [],
     "notes": "These are the canonical top-level folders inside src/. Files must never be placed directly in src/ root."

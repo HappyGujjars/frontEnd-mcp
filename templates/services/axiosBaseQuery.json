@@ -1,0 +1,29 @@
+{
+  "id": "axios-base-query",
+  "type": "service",
+  "framework": "agnostic",
+  "metadata": {
+    "displayName": "Axios Base Query for RTK",
+    "description": "Standard RTK Query base query using axios. Required pattern for all REST API calls.",
+    "author": "MCP Core",
+    "version": "1.0.0"
+  },
+  "inputs": [
+    {
+      "name": "PATHS_IMPORT",
+      "type": "string",
+      "description": "Path to your routing paths constant (e.g., import { PATHS } from '...').",
+      "required": true
+    },
+    {
+      "name": "APP_CONFIG_IMPORT",
+      "type": "string",
+      "description": "Path to your app configuration (e.g., import { appConfig } from '...').",
+      "required": true
+    }
+  ],
+  "output": {
+    "targetPathPattern": "src/services/axiosBaseQuery.ts"
+  },
+  "template": "import axios from 'axios';\nimport type { AxiosRequestConfig, AxiosError } from 'axios';\nimport type { BaseQueryFn } from '@reduxjs/toolkit/query';\n{{PATHS_IMPORT}}\n{{APP_CONFIG_IMPORT}}\n\nexport interface ApiResponse<T = unknown> {\n  data: T;\n  message?: string;\n}\n\naxios.defaults.baseURL = appConfig.baseUrl;\n\naxios.interceptors.request.use((config) => {\n  const token = localStorage.getItem('token');\n  if (token && config.headers) {\n    config.headers.Authorization = `Bearer ${token}`;\n  }\n  return config;\n});\n\naxios.interceptors.response.use(\n  (response) => response,\n  (error: AxiosError<ApiResponse>) => {\n    if (error.response?.status === 401) {\n      localStorage.removeItem('token');\n      window.location.href = PATHS.LOGIN;\n    }\n    return Promise.reject(error);\n  }\n);\n\nexport const axiosBaseQuery =\n  (): BaseQueryFn<\n    {\n      url: string;\n      method: AxiosRequestConfig['method'];\n      data?: AxiosRequestConfig['data'];\n      params?: AxiosRequestConfig['params'];\n      headers?: AxiosRequestConfig['headers'];\n    },\n    unknown,\n    unknown\n  > =>\n  async ({ url, method, data, params, headers }) => {\n    try {\n      const result = await axios({\n        url,\n        method,\n        data,\n        params,\n        headers,\n      });\n      return { data: result.data };\n    } catch (axiosError) {\n      const err = axiosError as AxiosError<ApiResponse>;\n      return {\n        error: {\n          status: err.response?.status,\n          data: err.response?.data ?? err.message,\n        },\n      };\n    }\n  };\n"
+}

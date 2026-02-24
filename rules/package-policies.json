@@ -6,10 +6,10 @@
     "updatedAt": "2026-02-24",
     "week": "Week 1 Day 3 skeleton — full 16 categories authored in Week 5",
     "conflictModes": {
-      "strict":   "Refuse to use the non-standard package. Block and explain why.",
-      "warn":     "Use MCP-preferred package for new code. Notify user of the conflict.",
+      "strict": "Refuse to use the non-standard package. Block and explain why.",
+      "warn": "Use MCP-preferred package for new code. Notify user of the conflict.",
       "adaptive": "Detect what is already in the project and follow it without comment.",
-      "ask":      "Pause and ask the user before proceeding. Act based on user answer."
+      "ask": "Pause and ask the user before proceeding. Act based on user answer."
     }
   },
 
@@ -42,7 +42,10 @@
       ],
       "splitRule": {
         "REST_API": { "required": "axios", "mode": "strict" },
-        "SSE_streams": { "required": "native fetch or EventSource", "mode": "strict" },
+        "SSE_streams": {
+          "required": "native fetch or EventSource",
+          "mode": "strict"
+        },
         "WebSocket": { "required": "native WebSocket", "mode": "strict" }
       },
       "notes": "This is a hard split rule. Axios for REST calls. Native fetch/EventSource for SSE. No exceptions."

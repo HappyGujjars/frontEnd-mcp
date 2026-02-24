@@ -534,4 +534,4 @@ Centralized registry for all API endpoint URLs. One file for the entire project.
 - Unknown packages → no output in context (silent pass-through)
 - All rules files have `_meta.version`
 - All 4 service templates available in `templates/services/`
-t
+  t
