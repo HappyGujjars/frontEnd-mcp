@@ -54,6 +54,8 @@ flowchart TD
     RulesTemplates --> CodeGen
 ```
 
+
+
 ---
 
 ## 3. Core Design Principles
@@ -85,6 +87,7 @@ When adding a new technology later (Vite React, Next.js, etc.), changes should b
 
 The core server, context schema, and APIs should remain stable.
 
+
 | Principle          | Description                                       |
 | ------------------ | ------------------------------------------------- |
 | IDE agnostic       | Works with Cursor, Antigravity, and future agents |
@@ -93,6 +96,7 @@ The core server, context schema, and APIs should remain stable.
 | Version-ready      | Architecture supports versioning later            |
 | Project overrides  | Allow per-project customization                   |
 | Knowledge only     | MCP stores knowledge, not business logic          |
+
 
 ---
 
@@ -137,12 +141,14 @@ When the MCP detects a conflict between a project's installed package and the MC
 
 There are **4 conflict modes**:
 
+
 | Mode       | AI Behavior                                                                 | User Input Required |
 | ---------- | --------------------------------------------------------------------------- | ------------------- |
 | `strict`   | Refuses to use the non-standard package. Blocks and explains why.           | No                  |
 | `warn`     | Uses the MCP-preferred package for new code. Notifies user of the conflict. | No                  |
 | `adaptive` | Detects what is already in the project and follows it without comment.      | No                  |
 | `ask`      | Pauses and asks the user before proceeding. Acts based on user's answer.    | Yes                 |
+
 
 #### `ask` mode behavior (detailed)
 
@@ -200,14 +206,16 @@ This keeps the MCP opinionated only where it matters.
 
 ## 4. 6-Week Roadmap — What to Implement
 
+
 | Week       | Goal                 | Deliverables                                                                       | Status     |
 | ---------- | -------------------- | ---------------------------------------------------------------------------------- | ---------- |
-| **Week 1** | MCP foundation       | Node MCP server, rules system, context endpoint, folder architecture               | ✅ Done    |
-| **Week 2** | Auto AI integration  | Context injector, workspace awareness, `.mcp/context.json`, auto refresh           | ✅ Done    |
-| **Week 3** | Template engine      | Component/form/hook templates, template API                                        | **ACTIVE** |
-| **Week 4** | Project intelligence | `package.json` reader, framework detection, dynamic context switching              | Pending    |
-| **Week 5** | AI guardrails        | Validation engine, forbidden packages, folder validation, architecture enforcement | Pending    |
+| **Week 1** | MCP foundation       | Node MCP server, rules system, context endpoint, folder architecture               | ✅ Done     |
+| **Week 2** | Auto AI integration  | Context injector, workspace awareness, `.mcp/context.json`, auto refresh           | ✅ Done     |
+| **Week 3** | Template engine      | Component/form/hook templates, template API                                        | ✅ Done     |
+| **Week 4** | Project intelligence | `package.json` reader, framework detection, dynamic context switching              | ✅ Done     |
+| **Week 5** | AI guardrails        | Validation engine, forbidden packages, folder validation, architecture enforcement | **ACTIVE** |
 | **Week 6** | Platform mode        | Versioned context, override system, logging, optimization, documentation           | Pending    |
+
 
 ---
 
@@ -438,6 +446,7 @@ Centralized registry for all API endpoint URLs. One file for the entire project.
 
 #### Rules Design Principles (apply before writing any rule)
 
+
 | Principle                             | Detail                                                                              |
 | ------------------------------------- | ----------------------------------------------------------------------------------- |
 | Data-driven                           | Rules live in JSON only — `rulesService` is a loader, not an opinion-holder         |
@@ -451,6 +460,7 @@ Centralized registry for all API endpoint URLs. One file for the entire project.
 | Rules must be versioned               | Every rules file needs `_meta.version` — bump it on every update                    |
 | Framework-agnostic by default         | Only folder structure + routing lib + SSR patterns are framework-specific           |
 
+
 **Framework-specific vs shared rules:**
 
 - **Shared (loaded once):** `package-policies.json`, `naming-conventions.json`, `code-standards.json`
@@ -461,6 +471,7 @@ Centralized registry for all API endpoint URLs. One file for the entire project.
 
 #### Rules Files to Create
 
+
 | File                            | Authority              | Purpose                                              |
 | ------------------------------- | ---------------------- | ---------------------------------------------------- |
 | `rules/architecture.json`       | Level 1 — Absolute     | Folder structure, file placement, forbidden patterns |
@@ -468,6 +479,7 @@ Centralized registry for all API endpoint URLs. One file for the entire project.
 | `rules/naming-conventions.json` | Level 2 — Policy-based | File, component, function, variable naming rules     |
 | `rules/code-standards.json`     | Level 2 — Policy-based | Code patterns, anti-patterns, required practices     |
 | `rules/README.md`               | N/A                    | Human-readable explanation of the rules system       |
+
 
 ---
 
@@ -519,6 +531,7 @@ enforcementBehavior          — onViolation: "block", canBeOverridden: false
 
 **File placement rules:**
 
+
 | File Type         | Must Go In                | Example                                        |
 | ----------------- | ------------------------- | ---------------------------------------------- |
 | React Component   | `src/components/<Name>/`  | `src/components/UserCard/UserCard.tsx`         |
@@ -533,6 +546,7 @@ enforcementBehavior          — onViolation: "block", canBeOverridden: false
 | Component Style   | Same folder as component  | `src/components/UserCard/UserCard.module.scss` |
 | Assets            | `src/assets/<type>/`      | `src/assets/icons/logo.svg`                    |
 | API URLs          | `src/services/apiUrls.ts` | Single centralized file for all endpoints      |
+
 
 **Absolute forbidden patterns:**
 
@@ -562,6 +576,7 @@ unknownPackageRule           — explicit statement: unknown packages = follow u
 
 **Package categories:**
 
+
 | Category             | Preferred                         | Conflict Mode | Notes                                                |
 | -------------------- | --------------------------------- | ------------- | ---------------------------------------------------- |
 | `css`                | tailwindcss                       | `ask`         | Always check Tailwind version in package.json        |
@@ -581,6 +596,7 @@ unknownPackageRule           — explicit statement: unknown packages = follow u
 | `linting`            | eslint + prettier                 | `warn`        | tslint is forbidden (deprecated)                     |
 | `packageManager`     | npm                               | `adaptive`    | Never mix package managers                           |
 
+
 **State management rule (important):** RTK Query cannot run without Redux. Zustand + Redux = two state systems = anti-pattern.
 
 ```
@@ -588,9 +604,10 @@ Path A (standard): Redux Toolkit → RTK Query (API) + Redux slices (client stat
 Path B (alternative): Zustand → must also use @tanstack/react-query (NOT RTK Query)
 ```
 
-If user wants Zustand, AI must ask: _"You are using RTK Query which requires Redux. Switching to Zustand also means replacing RTK Query with React Query. Should I help with this transition?"_
+If user wants Zustand, AI must ask: *"You are using RTK Query which requires Redux. Switching to Zustand also means replacing RTK Query with React Query. Should I help with this transition?"*
 
 **HTTP client split rule:**
+
 
 | Use Case       | Required                       | Mode     |
 | -------------- | ------------------------------ | -------- |
@@ -598,9 +615,11 @@ If user wants Zustand, AI must ask: _"You are using RTK Query which requires Red
 | SSE streams    | Native `fetch` / `EventSource` | `strict` |
 | WebSocket      | Native `WebSocket`             | `strict` |
 
+
 Axios buffers the full response — never use for SSE.
 
 **Why moment.js is forbidden:**
+
 
 | Problem            | Detail                         |
 | ------------------ | ------------------------------ |
@@ -609,6 +628,7 @@ Axios buffers the full response — never use for SSE.
 | Not tree-shakeable | Imports entire library         |
 | Mutable API        | Causes subtle React state bugs |
 | No TS-first design | Types added as afterthought    |
+
 
 **Notifications `ask` mode flow:**
 
@@ -627,9 +647,10 @@ Also: implement the `conflictResolver` service with all 4 modes. Implement **unk
 
 #### Day 4 — `rules/naming-conventions.json` + `rules/code-standards.json`
 
-`**naming-conventions.json`\*\* (Authority Level 2)
+`**naming-conventions.json` (Authority Level 2)
 
 Sections: `_meta`, `files`, `components`, `functions`, `variables`, `types`, `constants`, `css`
+
 
 | What                  | Rule                         | Example                 |
 | --------------------- | ---------------------------- | ----------------------- |
@@ -649,7 +670,8 @@ Sections: `_meta`, `files`, `components`, `functions`, `variables`, `types`, `co
 | Constant value        | UPPER_SNAKE_CASE             | `MAX_RETRY_COUNT`       |
 | CSS module class      | camelCase                    | `.cardWrapper`          |
 
-`**code-standards.json`\*\* (Authority Level 2)
+
+`**code-standards.json` (Authority Level 2)
 
 Sections: `_meta`, `typescript`, `components`, `imports`, `errorHandling`, `comments`, `dataFetching`, `forbiddenPatterns`
 
@@ -676,6 +698,7 @@ Sections: `_meta`, `typescript`, `components`, `imports`, `errorHandling`, `comm
 
 **Key code standards:**
 
+
 | Category   | Rule                                                      |
 | ---------- | --------------------------------------------------------- |
 | TypeScript | No `any`. No `@ts-ignore`. `strict: true` always.         |
@@ -695,6 +718,7 @@ Sections: `_meta`, `typescript`, `components`, `imports`, `errorHandling`, `comm
 | Patterns   | No magic numbers or strings — use constants               |
 | Patterns   | No `console.log` in production code                       |
 | Patterns   | Prefer early returns over deeply nested conditionals      |
+
 
 ---
 
@@ -785,19 +809,23 @@ Lower numbers = lower priority. Higher numbers win.
 
 ## 5. Current Status — What Is Left
 
-**Active phase:** Week 4, Day 3
+**Active phase:** Week 5, Day 5
 
-**Today’s task (Day 3):**
+**Today’s task (Day 5):**
 
-1. Adjust context pipeline to branch behavior based on `projectType`.
-2. Ensure React adapter rules/templates/prompts are dynamically selected if detected.
-3. Hook intelligence engine squarely into `GET /auto-context`.
+1. Expand `rulesService` to power the `GET /rules` API.
+2. Cross-reference `package-policies.json` with detected `package.json` payloads.
+3. Hook conflict output into `GET /auto-context`.
 
-**Target structure (end of Week 3):**
+**Target structure (end of Week 5):**
 
 ```
 local-mcp/
 ├── rules/
+│   ├── architecture.json
+│   ├── package-policies.json
+│   ├── naming-conventions.json
+│   └── code-standards.json
 ├── templates/
 │   └── services/
 │       ├── axiosBaseQuery.json
@@ -876,10 +904,12 @@ local-mcp/
 
 ## 9. Client Support Strategy
 
+
 | Client          | Mechanism                                                      |
 | --------------- | -------------------------------------------------------------- |
 | **Cursor**      | File-based context via `.mcp/context.json`                     |
 | **Antigravity** | API tools: `GET /auto-context`, `GET /templates`, `GET /rules` |
+
 
 One MCP brain → multiple agents.
 
@@ -924,9 +954,11 @@ If a requested action violates the roadmap: **STOP**. Explain the conflict and r
 
 ## 13. Change Log
 
+
 | Day   | Updates                                 |
 | ----- | --------------------------------------- |
 | Day 1 | Project initialized, MCP server created |
+
 
 ---
 

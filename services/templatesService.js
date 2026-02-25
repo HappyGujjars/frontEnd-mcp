@@ -75,9 +75,14 @@ function init() {
  * Returns a lightweight list of all available templates.
  * Use this for the /templates listing endpoint (Week 3, Day 3).
  */
-function getAllTemplates() {
+function getAllTemplates(frameworkFilter = null) {
   const result = []
   for (const [id, tpl] of templatesMap.entries()) {
+    // If a filter is provided, and the template has a framework, it must match
+    if (frameworkFilter && tpl.framework && tpl.framework !== frameworkFilter) {
+      continue
+    }
+
     result.push({
       id: tpl.id,
       type: tpl.type,

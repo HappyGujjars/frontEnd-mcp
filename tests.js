@@ -59,12 +59,19 @@ if (missingTemplate === null) {
   process.exit(1)
 }
 
+// We need to initialize the detector before the pipeline generates context
+const ptd = require("./services/projectTypeDetector")
+ptd.init()
+
 // Day 5 Unit Test for contextPipeline
 const cp = require("./core/contextPipeline")
 const ctx = cp.generate()
+// We expect templates count to match the current filtered projectType payload
+const expectedTplCount = ts.getAllTemplates(ptd.getCurrentProjectType()).length
+
 if (
   ctx.templates &&
-  ctx.templates.availableCount === tplCount &&
+  ctx.templates.availableCount === expectedTplCount &&
   Array.isArray(ctx.templates.list)
 ) {
   console.log(
@@ -100,9 +107,6 @@ if (!emptyMeta.isAvailable && emptyMeta.payload === null) {
 }
 
 // Week 4, Day 2 Unit Test (Framework Detection Engine)
-const ptd = require("./services/projectTypeDetector")
-ptd.init()
-
 // We test against our own directory. Since frontend_mcp does not have 'react' in its package.json,
 // it should safely fallback to UNKNOWN.
 const fakeProjectResult = ptd.detect(__dirname)

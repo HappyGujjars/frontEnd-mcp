@@ -1,0 +1,126 @@
+{
+  "_meta": {
+    "version": "0.1.0",
+    "authority": "LEVEL_2",
+    "description": "Code patterns, anti-patterns, required practices, and TypeScript strictness rules."
+  },
+  "typescript": {
+    "strictMode": {
+      "level": "error",
+      "rule": "tsconfig.json must always have strict: true. This is absolutely non-negotiable.",
+      "notes": "Reduces runtime errors by enforcing comprehensive type checking."
+    },
+    "noAny": { 
+      "level": "error",
+      "rule": "The 'any' type is forbidden. Use 'unknown' if the type is truly not known at development time.",
+      "notes": "'any' disables TypeScript entirely for that variable."
+    },
+    "noTsIgnore": {
+      "level": "error",
+      "rule": "// @ts-ignore is forbidden. Fix the underlying type error.",
+      "notes": "Hides valid errors that can cause runtime crashes."
+    },
+    "noTsExpectError": {
+      "level": "warning",
+      "rule": "// @ts-expect-error is forbidden except in dedicated test files with an explanation.",
+      "notes": "Only acceptable when actively testing negative type logic."
+    },
+    "doubleCasting": {
+      "level": "error",
+      "rule": "'as unknown as X' is forbidden.",
+      "notes": "Double casting indicates a fatal flaw in the type design or API response contract."
+    },
+    "typeArguments": {
+      "level": "error",
+      "rule": "All function arguments must be explicitly typed.",
+      "notes": "Implicit 'any' arguments lead to unmaintainable code."
+    },
+    "typeResponses": {
+      "level": "error",
+      "rule": "All API responses must have an explicit interface or type alias mapping.",
+      "notes": "Without an API response contract, the UI layer cannot safely extract variables."
+    }
+  },
+  "components": {
+    "functionComponents": {
+      "level": "error",
+      "rule": "Prefer function components. Class components are forbidden in new code.",
+      "notes": "Hooks only operate inside function components."
+    },
+    "hookExtraction": {
+      "level": "warning",
+      "rule": "Extract component logic exceeding 10 lines into a custom hook.",
+      "notes": "Keeps the component focused on UI rendering."
+    },
+    "propsDefinition": {
+      "level": "error",
+      "rule": "Component props must always have a defined interface/type.",
+      "notes": "Using 'any' or omitting prop types disables IntelliSense and leads to bugs."
+    }
+  },
+  "imports": {
+    "ordering": {
+      "level": "warning",
+      "rule": "External libs first, internal modules second, relative modules last.",
+      "notes": "Standardizes visual parseability for developers."
+    }
+  },
+  "errorHandling": {
+    "asyncCatch": {
+      "level": "error",
+      "rule": "Async functions must have a try/catch block or an explicit .catch() handler.",
+      "notes": "Unhandled promises crash the runtime environment."
+    },
+    "noSilentCatch": {
+      "level": "error",
+      "rule": "Never silence errors with an empty catch block.",
+      "notes": "If an error is truly benign, log it with a comment explaining why."
+    }
+  },
+  "comments": {
+    "noCommentedCode": {
+      "level": "error",
+      "rule": "Do not commit commented-out code.",
+      "notes": "If code is not needed, delete it. It lives safely inside git history."
+    },
+    "useJsDoc": {
+      "level": "warning",
+      "rule": "Use JSDoc comments for exported functions and complex logic.",
+      "notes": "Enables rich IDE tooltips and structured auto-documentation."
+    }
+  },
+  "dataFetching": {
+    "noInlineFetch": {
+      "level": "error",
+      "rule": "Never call fetch() or axios() directly inside a UI component.",
+      "notes": "Direct requests break separation of concerns and cannot be easily mocked or cached."
+    },
+    "useServices": {
+      "level": "error",
+      "rule": "All API calls go through src/services/ built as RTK slices (or generic hooks if Redux is removed).",
+      "notes": "Centralizes caching, error handling, and authorization interceptors."
+    },
+    "centralizedUrls": {
+      "level": "error",
+      "rule": "All API URLs must be defined in src/services/apiUrls.ts only.",
+      "notes": "Hardcoded URL strings inside components or hooks are forbidden."
+    }
+  },
+  "forbiddenPatterns": {
+    "magicNumbers": {
+      "level": "warning",
+      "rule": "No magic numbers or strings. Extract to named constants.",
+      "notes": "Improves readability and makes global updates to values trivial."
+    },
+    "consoleLog": {
+      "level": "error",
+      "rule": "No console.log in production code.",
+      "notes": "Use structured logging or a logger service instead."
+    },
+    "deepNesting": {
+      "level": "warning",
+      "rule": "Prefer early returns over deeply nested logical branch conditionals.",
+      "notes": "Improves readability and minimizes cognitive cyclomatic complexity."
+    }
+  }
+}

@@ -58,13 +58,52 @@ function loadRuleFile(filename) {
   }
 }
 
+const fs = require("fs")
+
+function isObject(item) {
+  return item && typeof item === "object" && !Array.isArray(item)
+}
+
+function deepMerge(target, ...sources) {
+  if (!sources.length) return target
+  const source = sources.shift()
+
+  if (isObject(target) && isObject(source)) {
+    for (const key in source) {
+      if (isObject(source[key])) {
+        if (!target[key]) Object.assign(target, { [key]: {} })
+        deepMerge(target[key], source[key])
+      } else {
+        Object.assign(target, { [key]: source[key] })
+      }
+    }
+  }
+  return deepMerge(target, ...sources)
+}
+
+function loadJsonSafe(absolutePath) {
+  if (!fs.existsSync(absolutePath)) return null
+  try {
+    const raw = fs.readFileSync(absolutePath, "utf-8")
+    return JSON.parse(raw)
+  } catch (e) {
+    console.warn(
+      `[MCP WARNING] Failed to parse JSON rule override at ${absolutePath}`,
+      e.message,
+    )
+    return null
+  }
+}
+
 // ---------------------------------------------------------------------------
-// Load both rule files at module load time (in-memory, synchronous).
+// Load all rule files at module load time (in-memory, synchronous).
 // Any load error will crash startup intentionally — broken rules = broken MCP.
 // ---------------------------------------------------------------------------
 
 const architectureRules = loadRuleFile("architecture.json")
 const packagePolicies = loadRuleFile("package-policies.json")
+const namingConventions = loadRuleFile("naming-conventions.json")
+const codeStandards = loadRuleFile("code-standards.json")
 
 // ---------------------------------------------------------------------------
 // Public internal API
@@ -74,12 +113,16 @@ const packagePolicies = loadRuleFile("package-policies.json")
  * Returns the complete merged rules payload.
  * In Week 4/6, this will merge framework adapter rules and project overrides on top.
  *
- * @returns {{ architecture: object, packagePolicies: object }}
+ * @param {string} projectType
+ * @param {string} workspacePath
+ * @returns {{ architecture: object, packagePolicies: object, namingConventions: object, codeStandards: object }}
  */
-function getRules() {
+function getRules(projectType, workspacePath) {
   return {
-    architecture: architectureRules,
-    packagePolicies: packagePolicies,
+    architecture: getArchitectureRules(projectType, workspacePath),
+    packagePolicies: getPackagePolicies(projectType, workspacePath),
+    namingConventions: getNamingConventions(projectType, workspacePath),
+    codeStandards: getCodeStandards(projectType, workspacePath),
   }
 }
 
@@ -87,20 +130,123 @@ function getRules() {
  * Returns only the architecture rules (Level 1 — Absolute).
  * These govern folder structure and file placement.
  *
+ * @param {string} projectType
+ * @param {string} workspacePath
  * @returns {object}
  */
-function getArchitectureRules() {
-  return architectureRules
+function getArchitectureRules(projectType, workspacePath) {
+  const merged = deepMerge({}, JSON.parse(JSON.stringify(architectureRules)))
+
+  if (projectType && projectType !== "unknown") {
+    const frameworkPath = path.join(
+      paths.projectTypesDir,
+      projectType,
+      "rules",
+      "architecture.json",
+    )
+    const frameworkRules = loadJsonSafe(frameworkPath)
+    if (frameworkRules) deepMerge(merged, frameworkRules)
+  }
+
+  // Level 1 rules cannot be overridden at the project level
+  return merged
 }
 
 /**
  * Returns only the package policies (Level 2 — Policy-based).
  * These govern package conflict modes and preferred libraries.
  *
+ * @param {string} projectType
+ * @param {string} workspacePath
  * @returns {object}
  */
-function getPackagePolicies() {
-  return packagePolicies
+function getPackagePolicies(projectType, workspacePath) {
+  const merged = deepMerge({}, JSON.parse(JSON.stringify(packagePolicies)))
+
+  if (projectType && projectType !== "unknown") {
+    const frameworkPath = path.join(
+      paths.projectTypesDir,
+      projectType,
+      "rules",
+      "package-policies.json",
+    )
+    const frameworkRules = loadJsonSafe(frameworkPath)
+    if (frameworkRules) deepMerge(merged, frameworkRules)
+  }
+
+  if (workspacePath) {
+    const overridesPath = path.join(workspacePath, ".mcp", "overrides.json")
+    const overrides = loadJsonSafe(overridesPath)
+    if (overrides && overrides.packagePolicies) {
+      deepMerge(merged, overrides.packagePolicies)
+    }
+  }
+
+  return merged
+}
+
+/**
+ * Returns the naming conventions.
+ *
+ * @param {string} projectType
+ * @param {string} workspacePath
+ * @returns {object}
+ */
+function getNamingConventions(projectType, workspacePath) {
+  const merged = deepMerge({}, JSON.parse(JSON.stringify(namingConventions)))
+
+  if (projectType && projectType !== "unknown") {
+    const frameworkPath = path.join(
+      paths.projectTypesDir,
+      projectType,
+      "rules",
+      "naming-conventions.json",
+    )
+    const frameworkRules = loadJsonSafe(frameworkPath)
+    if (frameworkRules) deepMerge(merged, frameworkRules)
+  }
+
+  if (workspacePath) {
+    const overridesPath = path.join(workspacePath, ".mcp", "overrides.json")
+    const overrides = loadJsonSafe(overridesPath)
+    if (overrides && overrides.namingConventions) {
+      deepMerge(merged, overrides.namingConventions)
+    }
+  }
+
+  return merged
+}
+
+/**
+ * Returns the code standards.
+ *
+ * @param {string} projectType
+ * @param {string} workspacePath
+ * @returns {object}
+ */
+function getCodeStandards(projectType, workspacePath) {
+  const merged = deepMerge({}, JSON.parse(JSON.stringify(codeStandards)))
+
+  if (projectType && projectType !== "unknown") {
+    const frameworkPath = path.join(
+      paths.projectTypesDir,
+      projectType,
+      "rules",
+      "code-standards.json",
+    )
+    const frameworkRules = loadJsonSafe(frameworkPath)
+    if (frameworkRules) deepMerge(merged, frameworkRules)
+  }
+
+  if (workspacePath) {
+    const overridesPath = path.join(workspacePath, ".mcp", "overrides.json")
+    const overrides = loadJsonSafe(overridesPath)
+    if (overrides && overrides.codeStandards) {
+      deepMerge(merged, overrides.codeStandards)
+    }
+  }
+
+  return merged
 }
 
 /**
@@ -108,10 +254,13 @@ function getPackagePolicies() {
  * If the category is not listed → returns null (= follow user freely).
  *
  * @param {string} category - e.g. "stateManagement", "css", "httpClient"
+ * @param {string} projectType
+ * @param {string} workspacePath
  * @returns {{ conflictMode: string, preferred: string, askMessage?: string } | null}
  */
-function getConflictModeForCategory(category) {
-  const categories = packagePolicies.categories || {}
+function getConflictModeForCategory(category, projectType, workspacePath) {
+  const policies = getPackagePolicies(projectType, workspacePath)
+  const categories = policies.categories || {}
   if (!categories[category]) {
     // Unknown category → unknown package rule: follow user freely
     return null
@@ -121,15 +270,24 @@ function getConflictModeForCategory(category) {
 }
 
 /**
- * Returns the loaded version numbers for both rule files.
+ * Returns the loaded version numbers for rule files.
  * Useful for startup logging and context payloads.
  *
- * @returns {{ architectureVersion: string, packagePoliciesVersion: string }}
+ * @param {string} projectType
+ * @param {string} workspacePath
+ * @returns {{ architectureVersion: string, packagePoliciesVersion: string, namingConventionsVersion: string, codeStandardsVersion: string }}
  */
-function getRuleVersions() {
+function getRuleVersions(projectType, workspacePath) {
+  const arch = getArchitectureRules(projectType, workspacePath)
+  const pkgPol = getPackagePolicies(projectType, workspacePath)
+  const namingConv = getNamingConventions(projectType, workspacePath)
+  const codeStds = getCodeStandards(projectType, workspacePath)
+
   return {
-    architectureVersion: architectureRules._meta?.version ?? "unknown",
-    packagePoliciesVersion: packagePolicies._meta?.version ?? "unknown",
+    architectureVersion: arch._meta?.version ?? "unknown",
+    packagePoliciesVersion: pkgPol._meta?.version ?? "unknown",
+    namingConventionsVersion: namingConv._meta?.version ?? "unknown",
+    codeStandardsVersion: codeStds._meta?.version ?? "unknown",
   }
 }
 
@@ -141,6 +299,8 @@ module.exports = {
   getRules,
   getArchitectureRules,
   getPackagePolicies,
+  getNamingConventions,
+  getCodeStandards,
   getConflictModeForCategory,
   getRuleVersions,
 }

@@ -5,6 +5,7 @@ const rulesService = require("../services/rulesService")
 const promptsService = require("../services/promptsService")
 const workspaceService = require("../services/workspaceService")
 const templatesService = require("../services/templatesService")
+const projectTypeDetector = require("../services/projectTypeDetector")
 
 // ---------------------------------------------------------------------------
 // contextPipeline — Core Assembly Engine
@@ -22,9 +23,16 @@ const templatesService = require("../services/templatesService")
  * @returns {object} The complete context schema
  */
 function generate() {
-  const ruleVersions = rulesService.getRuleVersions()
-  const promptMeta = promptsService.getPromptMetadata()
+  const projectType = projectTypeDetector.getCurrentProjectType()
+
   const workspaceMeta = workspaceService.getWorkspaceMeta()
+  const ruleVersions = rulesService.getRuleVersions(
+    projectType,
+    workspaceMeta.path,
+  )
+  const promptMeta = promptsService.getPromptMetadata()
+
+  const filteredTemplates = templatesService.getAllTemplates(projectType)
 
   return {
     _meta: {
@@ -32,20 +40,26 @@ function generate() {
       generatedAt: new Date().toISOString(),
     },
     project: {
-      type: "react", // Static for Week 1/2 MVP (made dynamic in Week 4)
+      type: projectType,
       status: "static",
       workspace: workspaceMeta,
     },
     rules: {
       versions: ruleVersions,
-      architecture: rulesService.getArchitectureRules(),
-      packagePolicies: rulesService.getPackagePolicies(),
+      architecture: rulesService.getArchitectureRules(
+        projectType,
+        workspaceMeta.path,
+      ),
+      packagePolicies: rulesService.getPackagePolicies(
+        projectType,
+        workspaceMeta.path,
+      ),
     },
     templates: {
       action:
         "Agents MUST use available templates via GET /templates/:id to scaffold logic.",
-      availableCount: templatesService.getAllTemplates().length,
-      list: templatesService.getAllTemplates(),
+      availableCount: filteredTemplates.length,
+      list: filteredTemplates,
     },
     systemPrompt: {
       path: promptMeta.path,

@@ -1,0 +1,98 @@
+{
+  "_meta": {
+    "version": "0.1.0",
+    "authority": "LEVEL_2",
+    "description": "Naming conventions for files, components, functions, variables, types, and constants."
+  },
+  "files": {
+    "reactComponent": {
+      "rule": "PascalCase",
+      "example": "UserCard.tsx"
+    },
+    "page": {
+      "rule": "PascalCase + .page",
+      "example": "Dashboard.page.tsx"
+    },
+    "hook": {
+      "rule": "camelCase + use prefix",
+      "example": "useAuth.ts"
+    },
+    "service": {
+      "rule": "camelCase + Service suffix",
+      "example": "userService.ts"
+    },
+    "store": {
+      "rule": "camelCase + use + Store",
+      "example": "useAuthStore.ts"
+    },
+    "types": {
+      "rule": "camelCase + .types",
+      "example": "user.types.ts"
+    },
+    "constants": {
+      "rule": "camelCase + .constants",
+      "example": "routes.constants.ts"
+    },
+    "cssModule": {
+      "rule": "PascalCase + .module.scss",
+      "example": "UserCard.module.scss",
+      "notes": "Must be placed in the same folder as the component."
+    }
+  },
+  "components": {
+    "reactComponent": {
+      "rule": "PascalCase",
+      "example": "function UserCard()"
+    }
+  },
+  "functions": {
+    "hook": {
+      "rule": "camelCase + use prefix",
+      "example": "function useAuth()"
+    },
+    "regular": {
+      "rule": "camelCase",
+      "example": "function formatDate()"
+    }
+  },
+  "variables": {
+    "default": {
+      "rule": "camelCase",
+      "example": "const userName = 'Alice'"
+    },
+    "boolean": {
+      "rule": "camelCase + is/has/should/can prefix",
+      "example": "const isEnabled = true; const hasAccess = false"
+    }
+  },
+  "types": {
+    "interface": {
+      "rule": "PascalCase + I prefix",
+      "example": "interface IUser { ... }"
+    },
+    "typeAlias": {
+      "rule": "PascalCase + T prefix",
+      "example": "type TUserRole = 'admin' | 'user'"
+    },
+    "enum": {
+      "rule": "PascalCase",
+      "example": "enum UserRole { ... }"
+    }
+  },
+  "constants": {
+    "global": {
+      "rule": "UPPER_SNAKE_CASE",
+      "example": "const MAX_RETRY_COUNT = 3"
+    },
+    "enumValue": {
+      "rule": "UPPER_SNAKE_CASE",
+      "example": "enum Status { IN_PROGRESS, COMPLETED }"
+    }
+  },
+  "css": {
+    "moduleClass": {
+      "rule": "camelCase",
+      "example": ".cardWrapper { ... }"
+    }
+  }
+}
