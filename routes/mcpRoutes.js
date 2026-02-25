@@ -5,6 +5,7 @@ const templatesService = require("../services/templatesService")
 const rulesService = require("../services/rulesService")
 const projectTypeDetector = require("../services/projectTypeDetector")
 const workspaceService = require("../services/workspaceService")
+const scaffoldService = require("../services/scaffoldService")
 
 const router = express.Router()
 
@@ -20,8 +21,10 @@ router.get("/health", (req, res) => {
 
 // Auto-context endpoint
 // Provides a unified JSON payload containing rules and prompt metadata.
+// Optional: ?intent=vite-react | ?intent=next to force project type (e.g. empty folder).
 router.get("/auto-context", (req, res) => {
-  const payload = contextPipeline.generate()
+  const intent = (req.query.intent || "").trim() || undefined
+  const payload = contextPipeline.generate(intent ? { intent } : {})
   res.status(200).json(payload)
 })
 
@@ -58,6 +61,39 @@ router.get("/templates/:id", (req, res) => {
   }
 
   res.status(200).json({ version: constants.MCP_VERSION, ...templateObj })
+})
+
+// ---------------------------------------------------------------------------
+// Scaffold API (Create-App flow — intent-based)
+// ---------------------------------------------------------------------------
+// GET /scaffold?projectType=vite-react | projectType=next
+// Returns scaffold steps + rules + templates for that project type so the AI
+// can create the app in an empty folder then follow MCP structure.
+router.get("/scaffold", (req, res) => {
+  const projectType = (req.query.projectType || "").trim().toLowerCase()
+  if (!projectType) {
+    return res.status(400).json({
+      version: constants.MCP_VERSION,
+      error: "Missing query parameter: projectType",
+      allowed: scaffoldService.VALID_PROJECT_TYPES,
+    })
+  }
+  if (!scaffoldService.isSupportedProjectType(projectType)) {
+    return res.status(400).json({
+      version: constants.MCP_VERSION,
+      error: `Unsupported projectType: ${projectType}`,
+      allowed: scaffoldService.VALID_PROJECT_TYPES,
+    })
+  }
+  const payload = scaffoldService.getScaffoldPayload(projectType)
+  if (!payload) {
+    return res.status(400).json({
+      version: constants.MCP_VERSION,
+      error: `Could not build scaffold for projectType: ${projectType}`,
+      allowed: scaffoldService.VALID_PROJECT_TYPES,
+    })
+  }
+  res.status(200).json(payload)
 })
 
 module.exports = router

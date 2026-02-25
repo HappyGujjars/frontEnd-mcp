@@ -1,0 +1,19 @@
+---
+description: When the user asks to create a new React app or Next.js app, call MCP get_scaffold_instructions first and follow the returned steps and rules.
+alwaysApply: true
+---
+
+# Create-App Flow (MCP)
+
+When the user asks to **create a new React app** or **Next.js app** in this workspace (e.g. "create a react app", "create next app", "scaffold a Vite React project", "start a Next.js app") in an **empty or new folder**:
+
+1. **Call the MCP tool `get_scaffold_instructions`** with the appropriate `projectType`:
+   - **React / Vite React app** → `projectType: "vite-react"`
+   - **Next.js app** → `projectType: "next"`
+
+2. **Follow the returned payload:**
+   - Execute the **scaffold steps** in order (run the suggested commands, e.g. `npm create vite@latest . -- --template react` or `npx create-next-app@latest .`).
+   - Use the **rules** (architecture, packagePolicies, namingConventions, codeStandards) in the response for all generated code.
+   - Use **GET /templates/:id** (or the `get_template` MCP tool) with the template ids from the response when scaffolding components, hooks, pages, or services.
+
+3. Do not rely on `get_auto_context` alone for an empty folder — it will return project type `unknown`. For "create X app" flows, **always call `get_scaffold_instructions` first** so you get the correct scaffold steps and MCP structure for that stack.

@@ -2,6 +2,8 @@
 
 This guide is for integrators (Cursor, Antigravity, CLI tools) that consume the MCP server.
 
+**Creating a new app in an empty folder?** See [Fresh project with MCP](FRESH_PROJECT_WITH_MCP.md) for the flow (get_scaffold_instructions, requiredFolders, requiredPackages, and full MCP stack).
+
 ---
 
 ## 1. Run the MCP server
@@ -51,6 +53,16 @@ Server listens on **http://localhost:4000** (see `config/constants.js` to change
 - `GET /templates` — list template ids and metadata.  
 - `GET /templates/:id` — full template (body and parameters) for scaffolding.  
 - Prefer templates whose `framework` or `type` match the current project (context already filters by project type in `rules` and template list).
+
+---
+
+## 4b. Create-app flow (empty folder)
+
+When the user asks to **create a new React app** or **Next.js app** in an empty folder (e.g. "create a react app", "create next app"):
+
+- **`GET /scaffold?projectType=vite-react`** or **`GET /scaffold?projectType=next`** — returns scaffold steps (commands to run), plus the same rules and template list that project type would get after detection. Use this **before** any project exists so the AI gets the right stack and MCP structure.
+- In Cursor, the MCP tool **get_scaffold_instructions** calls this endpoint. The project rule in `.cursor/rules/create-app-mcp.mdc` tells the AI to call it when the user asks to create a React or Next app in an empty folder.
+- After the app is created, `GET /auto-context` will detect the project type from `package.json` and continue to supply the correct rules.
 
 ---
 

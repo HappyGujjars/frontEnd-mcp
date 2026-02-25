@@ -7,6 +7,7 @@ const workspaceService = require("../services/workspaceService")
 const templatesService = require("../services/templatesService")
 const projectTypeDetector = require("../services/projectTypeDetector")
 const conflictResolver = require("../services/conflictResolver")
+const scaffoldService = require("../services/scaffoldService")
 
 // ---------------------------------------------------------------------------
 // contextPipeline — Core Assembly Engine (Week 6 Day 4: optional cache)
@@ -18,13 +19,21 @@ let contextCache = { key: null, payload: null, expiresAt: 0 }
 /**
  * Builds and returns the structured context payload.
  * Uses a short TTL cache when workspace + projectType are unchanged.
+ * When options.intent is provided (e.g. "vite-react", "next"), uses that
+ * to resolve project type instead of detection — useful for empty folders.
  *
+ * @param {{ intent?: string }} [options] - Optional. intent: "vite-react" | "next" to force project type.
  * @returns {object} The complete context schema
  */
-function generate() {
-  const projectType = projectTypeDetector.getCurrentProjectType()
+function generate(options = {}) {
+  const intent = (options.intent || "").trim().toLowerCase()
+  const resolvedType =
+    intent && scaffoldService.isSupportedProjectType(intent)
+      ? scaffoldService.intentToAdapter(intent)
+      : projectTypeDetector.getCurrentProjectType()
+  const projectType = resolvedType
   const workspaceMeta = workspaceService.getWorkspaceMeta()
-  const cacheKey = `${workspaceMeta.path || ""}:${projectType}`
+  const cacheKey = `${workspaceMeta.path || ""}:${projectType}:${intent || "detected"}`
   const now = Date.now()
   if (
     contextCache.key === cacheKey &&

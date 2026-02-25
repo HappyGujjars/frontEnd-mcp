@@ -177,6 +177,23 @@ async function main() {
     },
   )
 
+  server.tool(
+    "get_scaffold_instructions",
+    "Call this when the user asks to create a new React app or Next.js app in an empty or new folder (e.g. 'create a react app', 'create next app'). Returns scaffold steps (commands to run) plus MCP rules and templates for that stack so you can create the app then generate all code following MCP structure. Use projectType 'vite-react' for React/Vite apps, 'next' for Next.js apps.",
+    z.object({
+      projectType: z
+        .enum(["vite-react", "next"])
+        .describe(
+          "Use 'vite-react' when the user wants a React app (Vite + React). Use 'next' when the user wants a Next.js app.",
+        ),
+    }),
+    async ({ projectType }) => {
+      const url = `${BASE_URL}/scaffold?projectType=${encodeURIComponent(projectType)}`
+      const data = await fetchJson(url)
+      return { content: [{ type: "text", text: JSON.stringify(data, null, 2) }] }
+    },
+  )
+
   const transport = new StdioServerTransport()
   await server.connect(transport)
 

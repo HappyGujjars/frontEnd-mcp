@@ -46,6 +46,9 @@ In Cursor you’ll see the **frontend-mcp** server and these tools:
 - **get_rules** — architecture and package rules
 - **get_templates** — list of templates
 - **get_template** — full template by id (for scaffolding)
+- **get_scaffold_instructions** — when the user says "create a react app" or "create next app" in an **empty folder**, call this with `projectType: "vite-react"` or `projectType: "next"` to get scaffold steps (commands to run) plus MCP rules and templates for that stack. Then follow the steps and use the returned rules for all generated code.
+
+**Create-app flow:** If the user asks to create a new React app or Next.js app in an empty directory, call **get_scaffold_instructions** first (not only get_auto_context), then follow the returned scaffold steps and rules. The project rule in `.cursor/rules/create-app-mcp.mdc` enforces this.
 
 Use them from the MCP / tools UI when you need rules or templates.
 

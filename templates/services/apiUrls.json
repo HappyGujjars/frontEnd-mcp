@@ -12,5 +12,5 @@
   "output": {
     "targetPathPattern": "src/services/apiUrls.ts"
   },
-  "template": "/**\n * API URLs Registry\n * All URLs must be relative paths (no http:// prefix)\n * Every service/slice must import from this file — no hardcoded URLs elsewhere\n */\nexport const API_URLS = {\n  AUTH: {\n    LOGIN: '/auth/login',\n    LOGOUT: '/auth/logout',\n    PROFILE: '/auth/profile',\n  },\n  // Add feature-specific URLs using UPPER_SNAKE_CASE keys below\n} as const;\n"
+  "template": "/**\n * API URLs Registry\n * All URLs must be relative paths (no http:// prefix)\n * Every service/slice must import from this file — no hardcoded URLs elsewhere\n */\nexport const API_URLS = {\n  AUTH: {\n    LOGIN: '/auth/login',\n    LOGOUT: '/auth/logout',\n    PROFILE: '/auth/profile',\n  },\n  EXAMPLE: { HEALTH: '/api/health' },\n  // Add feature-specific URLs using UPPER_SNAKE_CASE keys below\n} as const;\n"
 }

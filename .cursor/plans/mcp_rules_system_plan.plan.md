@@ -1,17 +1,15 @@
 ---
 name: MCP Rules System Plan
-overview: Detailed plan for designing and implementing all rules files for the MCP server — architecture rules, package policies, naming conventions, and code standards. This is a sub-plan of the MCP Master Planning Document.
-todos:
-  - id: todo-rules-001
-    content: ""
-    status: pending
+overview: Historical record — rules system design (architecture, package policies, naming, code standards). Update this file when changing rules or templates in future (with AI).
+todos: []
 isProject: false
 ---
 
 # MCP Rules System — Detailed Plan
 
+**Record type:** This document is a **historical record** of the rules system design. **When you change rules, templates, or enforcement in the future (with AI), update this file** so the record stays accurate.
+
 > **Parent plan:** [mcp_master_planning_document_3d951626.plan.md](mcp_master_planning_document_3d951626.plan.md)
-> **Implements:** Week 5 — AI Guardrails (Days 1–5)
 > **Authority model:** See Master Plan Sections 3.2 and 3.3
 
 ---
@@ -444,7 +442,7 @@ The AI reads the `conflicts` array in the context response and acts accordingly:
 
 ---
 
-## 7. MCP Code Templates (Week 3)
+## 7. MCP Code Templates
 
 The MCP provides standard code templates for all service-layer files. These live in `templates/services/` and are delivered via `GET /templates`.
 
@@ -522,20 +520,6 @@ Centralized registry for all API endpoint URLs. One file for the entire project.
 
 ---
 
-## 8. Implementation Order (Week 5 breakdown)
-
-
-| Day   | Task                                                                                      |
-| ----- | ----------------------------------------------------------------------------------------- |
-| Day 1 | Create `rules/` folder, write `rules/README.md`                                           |
-| Day 2 | Write `rules/architecture.json` (Level 1 — CSS/Sass rules, file placement)                |
-| Day 3 | Write `rules/package-policies.json` (Level 2 — all conflict modes, RTK/Formik/Sonner/Zod) |
-| Day 4 | Write `rules/naming-conventions.json` and `rules/code-standards.json` (with TS strict)    |
-| Day 5 | Build `rulesService`, expose `/rules` endpoint, add templates to `templates/services/`    |
-
-
----
-
 ## 9. Acceptance Criteria
 
 - All 4 rule files created and valid JSON
@@ -554,5 +538,4 @@ Centralized registry for all API endpoint URLs. One file for the entire project.
 - Unknown packages → no output in context (silent pass-through)
 - All rules files have `_meta.version`
 - All 4 service templates available in `templates/services/`
-t
 

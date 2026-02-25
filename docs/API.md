@@ -50,9 +50,11 @@ Health check.
 
 Returns the full context payload for the current workspace (and detected project type). Use this to inject rules, templates list, conflicts, and system prompt metadata into an AI session.
 
+**Query (optional):** `intent=vite-react` | `intent=next` — When the workspace is empty (no project yet), pass intent to get context for that project type instead of `unknown`. Same schema as normal response; project type in the payload will be the adapter name (`vite` or `next`).
+
 **Response (200):** See `core/CONTEXT_SCHEMA.md`. Top-level keys: `_meta`, `project`, `rules` (including `versions`, `authorityLevels`, `architecture`, `packagePolicies`, `conflicts`), `templates`, `systemPrompt`.
 
-**Caching:** Response may be cached for up to 30 seconds for the same workspace and project type.
+**Caching:** Response may be cached for up to 30 seconds for the same workspace, project type, and intent.
 
 ---
 
@@ -98,6 +100,18 @@ Returns the full template definition for the given id (including parameters and 
 **Response (200):** Template object with `version`, `id`, `template`, `parameters`, etc.
 
 **Response (404):** `{ "version": "0.1.0", "error": "Template '...' not found." }`
+
+---
+
+### GET /scaffold
+
+Returns scaffold steps plus full rules and template list for a given project type **by intent**. Use when the user asks to create a new React app or Next.js app in an **empty folder** (no `package.json` yet).
+
+**Query (required):** `projectType=vite-react` | `projectType=next`
+
+**Response (200):** Payload includes `_meta`, `scaffoldSteps` (ordered steps with `title`, `command`, `description`), `project`, `rules` (architecture, packagePolicies, namingConventions, codeStandards), `templates` (list), `systemPrompt`. Use the steps to run the create-app commands, then follow the rules and templates for all generated code.
+
+**Response (400):** Missing or unsupported `projectType`. Body includes `allowed: ["vite-react", "next"]`.
 
 ---
 
