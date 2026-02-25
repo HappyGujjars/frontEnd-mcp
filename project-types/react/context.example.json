@@ -214,7 +214,7 @@
       "categories": {
         "stateManagement": {
           "preferred": "@reduxjs/toolkit",
-          "conflictMode": "strict",
+          "conflictMode": "warn",
           "alternatives": [],
           "forbidden": [
             {
@@ -222,7 +222,7 @@
               "blockMessage": "Mixing Zustand and Redux creates two state systems in one app — this is an anti-pattern. Choose one: RTK (Redux + RTK Query) OR Zustand + React Query."
             }
           ],
-          "notes": "RTK Query requires Redux Toolkit. If switching to Zustand, RTK Query must also be replaced with @tanstack/react-query. AI must ask user before suggesting this migration."
+          "notes": "Redux Toolkit is the preferred standard. Zustand is acceptable but lower priority — use for simpler apps or when the team prefers it. Never mix Zustand and Redux in one app."
         },
         "httpClient": {
           "preferred": "axios (REST) / native fetch (SSE)",

@@ -32,11 +32,6 @@ function normalizeObject(obj) {
  * @returns {object|null} - The validated subset of package.json or null if invalid
  */
 function readPackageJson(workspacePath) {
-  // Return cached result if already parsed for this exact path
-  if (cachedPackageData && cachedPackageData._sourcePath === workspacePath) {
-    return cachedPackageData
-  }
-
   if (!workspacePath) {
     return null
   }
@@ -47,18 +42,64 @@ function readPackageJson(workspacePath) {
     return null
   }
 
+  const mtimeMs = fs.statSync(pkgPath).mtimeMs
+
+  // Return cached result if already parsed for this exact path and hasn't changed
+  if (
+    cachedPackageData &&
+    cachedPackageData._sourcePath === workspacePath &&
+    cachedPackageData._mtimeMs === mtimeMs
+  ) {
+    return cachedPackageData
+  }
+
   try {
     const rawData = fs.readFileSync(pkgPath, "utf-8")
     const parsed = JSON.parse(rawData)
 
+    const combinedDeps = normalizeObject(parsed.dependencies)
+    const combinedDevDeps = normalizeObject(parsed.devDependencies)
+
+    // Extrapolate monorepo structures by aggregating workspace dependencies
+    const workspaceDirs = ["apps", "packages"]
+    for (const dirName of workspaceDirs) {
+      const wpPath = path.join(workspacePath, dirName)
+      if (fs.existsSync(wpPath)) {
+        try {
+          const children = fs.readdirSync(wpPath, { withFileTypes: true })
+          for (const child of children) {
+            if (child.isDirectory()) {
+              const childPkgPath = path.join(wpPath, child.name, "package.json")
+              if (fs.existsSync(childPkgPath)) {
+                try {
+                  const childParsed = JSON.parse(
+                    fs.readFileSync(childPkgPath, "utf-8"),
+                  )
+                  Object.assign(
+                    combinedDeps,
+                    normalizeObject(childParsed.dependencies),
+                  )
+                  Object.assign(
+                    combinedDevDeps,
+                    normalizeObject(childParsed.devDependencies),
+                  )
+                } catch (err) {}
+              }
+            }
+          }
+        } catch (err) {}
+      }
+    }
+
     // Build the sanitized, unified object format for MCP Intelligence
     cachedPackageData = {
       _sourcePath: workspacePath,
+      _mtimeMs: mtimeMs,
       name: parsed.name || "unknown-project",
       version: parsed.version || "0.0.0",
       scripts: normalizeObject(parsed.scripts),
-      dependencies: normalizeObject(parsed.dependencies),
-      devDependencies: normalizeObject(parsed.devDependencies),
+      dependencies: combinedDeps,
+      devDependencies: combinedDevDeps,
       peerDependencies: normalizeObject(parsed.peerDependencies),
     }
 

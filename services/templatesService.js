@@ -73,13 +73,18 @@ function init() {
 
 /**
  * Returns a lightweight list of all available templates.
- * Use this for the /templates listing endpoint (Week 3, Day 3).
+ * Supports optional ?framework= and ?type= filtering.
+ *
+ * @param {string|null} frameworkFilter - e.g. "react", "next", "vite" — skips templates with a different framework
+ * @param {string|null} typeFilter      - e.g. "component", "hook", "service" — exact match on tpl.type
  */
-function getAllTemplates(frameworkFilter = null) {
+function getAllTemplates(frameworkFilter = null, typeFilter = null) {
   const result = []
   for (const [id, tpl] of templatesMap.entries()) {
-    // If a filter is provided, and the template has a framework, it must match
     if (frameworkFilter && tpl.framework && tpl.framework !== frameworkFilter) {
+      continue
+    }
+    if (typeFilter && tpl.type !== typeFilter) {
       continue
     }
 

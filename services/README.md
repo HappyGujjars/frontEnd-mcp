@@ -48,6 +48,20 @@ Services are the brain of the MCP. They load rules, templates, and prompts from 
 - Read workspace metadata (Week 4: `workspaceService`)
 - Detect framework type (Week 4: `frameworkDetector`)
 - Resolve package conflicts (Week 5: `conflictResolver`)
+- Run validation rules on context (Week 5: `validationEngine`)
+
+## validationEngine.js (Week 5, Day 1)
+
+Pluggable validation runner with two scopes:
+
+- **Architecture validation** (always runs): validators for `rules/architecture.json` (Level 1).
+- **Package validation** (policy-based): validators for `rules/package-policies.json` vs project deps.
+
+**Interface:** Register validator functions `(workspacePath, context) => { errors, warnings }`; then call `run(workspacePath, context)` to get `{ architecture: { errors, warnings }, package: { errors, warnings } }`. Built-in validators ensure context has loaded rules and `_meta.version`; more validators (e.g. folder structure checks, package conflict detection) can be added in later days.
+
+## conflictResolver.js (Week 5, Day 3)
+
+Applies package-policies conflict modes. **resolve(category, detectedPackage, projectType, workspacePath)** returns `{ action: 'block'|'warn'|'adaptive'|'ask'|'followUserFreely'|'ok', ... }`. Implements all 4 modes (strict → block, warn → warn, adaptive → follow project, ask → askMessage). Unknown category → `followUserFreely` (silent pass-through). Forbidden packages (e.g. moment, tslint) → block with blockMessage.
 
 ## Rules
 
@@ -65,7 +79,8 @@ services/
 ├── promptsService.js     → Loads prompts/*.md files
 ├── workspaceService.js   → Reads package.json from workspace path (Week 4)
 ├── frameworkDetector.js  → Detects React / Next / Vite from workspace (Week 4)
-└── conflictResolver.js   → Applies conflict modes from package-policies.json (Week 5)
+├── conflictResolver.js   → Applies conflict modes from package-policies.json (Week 5)
+└── validationEngine.js  → Pluggable runner: architecture + package validation scopes (Week 5 Day 1)
 ```
 
 ## Week

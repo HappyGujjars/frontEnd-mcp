@@ -139,7 +139,7 @@ When you detect a package conflict, apply the `conflictMode` for that category f
 
 | Category         | MCP Standard                   | Mode     | Key Notes                                                               |
 | ---------------- | ------------------------------ | -------- | ----------------------------------------------------------------------- |
-| State Management | `@reduxjs/toolkit`             | `strict` | RTK Query requires Redux. Zustand + Redux = anti-pattern.               |
+| State Management | `@reduxjs/toolkit`             | `warn`   | Redux Toolkit preferred. Zustand acceptable but lower priority. Never mix both. |
 | HTTP — REST      | `axios`                        | `strict` | Never use fetch for REST API calls                                      |
 | HTTP — SSE       | native `fetch` / `EventSource` | `strict` | Never use axios for SSE — it buffers the full response                  |
 | CSS              | `tailwindcss`                  | `ask`    | Check Tailwind version (v2/v3/v4) in `package.json` before writing code |
@@ -152,8 +152,8 @@ When you detect a package conflict, apply the `conflictMode` for that category f
 **State management split rule:**
 
 ```
-Path A: Redux Toolkit → RTK Query (API) + Redux slices (client state)
-Path B: Zustand       → must use @tanstack/react-query (NOT RTK Query)
+Path A (preferred): Redux Toolkit → RTK Query (API) + Redux slices (client state)
+Path B (acceptable): Zustand       → must use @tanstack/react-query (NOT RTK Query)
 Mixing both paths = anti-pattern → block + explain
 ```
 

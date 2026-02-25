@@ -65,7 +65,7 @@ const mcpPrinciples = {
         "Refuse to use the non-standard package. Block and explain why. No user override.",
       requiresUserInput: false,
       example:
-        "State management: Redux Toolkit is strict. AI will not write Zustand code.",
+        "HTTP client: axios is strict for REST. AI will not use fetch for REST API calls.",
     },
     WARN: {
       id: "warn",

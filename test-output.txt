@@ -7,7 +7,7 @@ TEST 5 promptsService ✅ file: AGENT_SYSTEM_PROMPT.md | size: 11548 bytes
 TEST 6 templatesService ✅ loaded templates: 5
 TEST 7 getTemplateById ✅ successfully fetched 'api-urls' payload
 TEST 8 missing template ✅ correctly returned null for invalid ID
-[MCP] Intelligence engine initialized — Loaded 1 framework detector(s)
+[MCP] Intelligence engine initialized — Loaded 2 framework detector(s)
 TEST 9 contextPipeline ✅ templates successfully injected into auto-context
 TEST 10 packageReader ✅ correctly parsed package.json dependencies
 TEST 11 packageReader ✅ gracefully handled missing package.json

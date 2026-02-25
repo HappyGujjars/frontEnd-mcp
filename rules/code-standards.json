@@ -10,6 +10,12 @@
       "rule": "tsconfig.json must always have strict: true. This is absolutely non-negotiable.",
       "notes": "Reduces runtime errors by enforcing comprehensive type checking."
     },
+    "requiredTsconfigOptions": {
+      "level": "error",
+      "rule": "compilerOptions must include: noUnusedLocals, noUnusedParameters, noImplicitReturns, noFallthroughCasesInSwitch",
+      "options": ["strict", "noUnusedLocals", "noUnusedParameters", "noImplicitReturns", "noFallthroughCasesInSwitch"],
+      "notes": "Required in addition to strict: true."
+    },
     "noAny": { 
       "level": "error",
       "rule": "The 'any' type is forbidden. Use 'unknown' if the type is truly not known at development time.",

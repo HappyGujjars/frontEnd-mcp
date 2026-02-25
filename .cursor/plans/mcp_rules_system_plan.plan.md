@@ -47,11 +47,13 @@ Each rule entry must include a `notes` or `reason` field explaining **why** the 
 
 Not every rule should stop everything. Use severity levels:
 
+
 | Severity  | Behavior                                       |
 | --------- | ---------------------------------------------- |
 | `error`   | Block AI. Explain. Do not proceed until fixed. |
 | `warning` | Notify user but continue                       |
 | `info`    | Silently note in context for AI awareness      |
+
 
 ### 2.4 Rules must not conflict with each other
 
@@ -88,11 +90,13 @@ Most rules (naming conventions, code standards, package policies) apply equally 
 
 **Only the following are framework-specific:**
 
+
 | What                                        | Why It's Framework-Specific                                                                          |
 | ------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | Folder structure                            | Each framework has its own routing/folder conventions (`pages/` in Next.js vs `src/pages/` in React) |
 | Routing library                             | Next.js has built-in routing; React needs react-router                                               |
 | Server-side patterns (SSR, SSG, API routes) | Next.js-specific, not relevant to React SPA                                                          |
+
 
 **Strategy:**
 
@@ -106,6 +110,7 @@ Most rules (naming conventions, code standards, package policies) apply equally 
 
 ## 3. Rules Files to Create
 
+
 | File                            | Authority              | Purpose                                              |
 | ------------------------------- | ---------------------- | ---------------------------------------------------- |
 | `rules/architecture.json`       | Level 1 — Absolute     | Folder structure, file placement, forbidden patterns |
@@ -113,6 +118,7 @@ Most rules (naming conventions, code standards, package policies) apply equally 
 | `rules/naming-conventions.json` | Level 2 — Policy-based | File, component, function, variable naming rules     |
 | `rules/code-standards.json`     | Level 2 — Policy-based | Code patterns, anti-patterns, required practices     |
 | `rules/README.md`               | N/A                    | Human-readable explanation of the rules system       |
+
 
 ---
 
@@ -162,6 +168,7 @@ Before generating any Tailwind code, AI must check `package.json` for the instal
 
 **Key placement rules to define:**
 
+
 | File Type         | Must Go In                | Example                                        |
 | ----------------- | ------------------------- | ---------------------------------------------- |
 | React Component   | `src/components/<Name>/`  | `src/components/UserCard/UserCard.tsx`         |
@@ -176,6 +183,7 @@ Before generating any Tailwind code, AI must check `package.json` for the instal
 | Component Style   | Same folder as component  | `src/components/UserCard/UserCard.module.scss` |
 | Assets            | `src/assets/<type>/`      | `src/assets/icons/logo.svg`                    |
 | API URLs          | `src/services/apiUrls.ts` | Single centralized file for all endpoints      |
+
 
 **Absolute forbidden patterns:**
 
@@ -203,6 +211,7 @@ unknownPackageRule           — explicit statement that unknown packages = foll
 
 **Package categories to cover:**
 
+
 | Category             | Preferred                         | Conflict Mode | Notes                                                |
 | -------------------- | --------------------------------- | ------------- | ---------------------------------------------------- |
 | `css`                | tailwindcss                       | `ask`         | Always check Tailwind version in package.json        |
@@ -222,6 +231,7 @@ unknownPackageRule           — explicit statement that unknown packages = foll
 | `linting`            | eslint + prettier                 | `warn`        | tslint is forbidden (deprecated)                     |
 | `packageManager`     | npm                               | `adaptive`    | Never mix package managers                           |
 
+
 **State management rule detail (important):**
 
 RTK Query is built inside Redux Toolkit — it cannot run without Redux. Using both Zustand AND Redux = two separate state systems = anti-pattern.
@@ -237,11 +247,13 @@ If user wants Zustand, AI must ask:
 
 **HTTP client split rule:**
 
+
 | Use Case       | Required                               | Mode     |
 | -------------- | -------------------------------------- | -------- |
 | REST API calls | `axios` (via axiosBaseQuery or direct) | `strict` |
 | SSE streams    | Native `fetch` / `EventSource`         | `strict` |
 | WebSocket      | Native `WebSocket`                     | `strict` |
+
 
 Axios does not support SSE streaming (buffers the full response). Never use axios for SSE.
 
@@ -258,6 +270,7 @@ AI asks: "Your project uses react-toastify. MCP standard is Sonner.
 
 **Why moment.js is forbidden:**
 
+
 | Problem            | Detail                         |
 | ------------------ | ------------------------------ |
 | Deprecated         | Officially deprecated in 2020  |
@@ -265,6 +278,7 @@ AI asks: "Your project uses react-toastify. MCP standard is Sonner.
 | Not tree-shakeable | Imports entire library         |
 | Mutable API        | Causes subtle React state bugs |
 | No TS-first design | Types added as afterthought    |
+
 
 **Each category entry must have:**
 
@@ -296,6 +310,7 @@ css                          — CSS class naming if using modules
 
 **Key naming rules:**
 
+
 | What                  | Rule                         | Example                 |
 | --------------------- | ---------------------------- | ----------------------- |
 | React Component file  | PascalCase                   | `UserCard.tsx`          |
@@ -313,6 +328,7 @@ css                          — CSS class naming if using modules
 | Enum                  | PascalCase                   | `UserRole`              |
 | Constant value        | UPPER_SNAKE_CASE             | `MAX_RETRY_COUNT`       |
 | CSS module class      | camelCase                    | `.cardWrapper`          |
+
 
 ---
 
@@ -358,6 +374,7 @@ forbiddenPatterns            — Anti-patterns that must never appear
 
 **Key code standards:**
 
+
 | Category   | Rule                                                      |
 | ---------- | --------------------------------------------------------- |
 | TypeScript | No `any`. No `@ts-ignore`. strict: true always.           |
@@ -377,6 +394,7 @@ forbiddenPatterns            — Anti-patterns that must never appear
 | Patterns   | No magic numbers or strings — use constants               |
 | Patterns   | No `console.log` in production code                       |
 | Patterns   | Prefer early returns over deeply nested conditionals      |
+
 
 ---
 
@@ -506,6 +524,7 @@ Centralized registry for all API endpoint URLs. One file for the entire project.
 
 ## 8. Implementation Order (Week 5 breakdown)
 
+
 | Day   | Task                                                                                      |
 | ----- | ----------------------------------------------------------------------------------------- |
 | Day 1 | Create `rules/` folder, write `rules/README.md`                                           |
@@ -513,6 +532,7 @@ Centralized registry for all API endpoint URLs. One file for the entire project.
 | Day 3 | Write `rules/package-policies.json` (Level 2 — all conflict modes, RTK/Formik/Sonner/Zod) |
 | Day 4 | Write `rules/naming-conventions.json` and `rules/code-standards.json` (with TS strict)    |
 | Day 5 | Build `rulesService`, expose `/rules` endpoint, add templates to `templates/services/`    |
+
 
 ---
 
@@ -534,4 +554,5 @@ Centralized registry for all API endpoint URLs. One file for the entire project.
 - Unknown packages → no output in context (silent pass-through)
 - All rules files have `_meta.version`
 - All 4 service templates available in `templates/services/`
-  t
+t
+

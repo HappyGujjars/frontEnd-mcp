@@ -9,9 +9,9 @@
 // ---------------------------------------------------------------------------
 
 const constants = {
-  // Server
-  PORT: 4000,
-  HOST: "localhost",
+  // Server — values are read from process.env so they can be set in .env
+  PORT: parseInt(process.env.PORT, 10) || 4000,
+  HOST: process.env.HOST || "localhost",
   MCP_VERSION: "0.1.0",
 
   // Environment
@@ -29,6 +29,8 @@ const constants = {
   // Intelligence Enums
   PROJECT_TYPES: {
     REACT: "react",
+    NEXT: "next",
+    VITE: "vite",
     UNKNOWN: "unknown",
   },
 }

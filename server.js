@@ -1,5 +1,8 @@
 "use strict"
 
+// Load .env into process.env before any other module reads it
+require("dotenv").config()
+
 const express = require("express")
 const cors = require("cors")
 const constants = require("./config/constants")
@@ -31,15 +34,17 @@ workspaceService.init(targetWorkspace)
 // ---------------------------------------------------------------------------
 
 const fs = require("fs")
+const path = require("path")
 const paths = require("./config/paths")
+const logger = require("./services/logger")
 
 // 1. Verify critical directories exist
 const requiredDirs = [paths.rulesDir, paths.promptsDir]
 for (const dir of requiredDirs) {
   if (!fs.existsSync(dir)) {
-    console.warn(`[MCP WARNING] Required directory missing: ${dir}`)
-    console.warn(
-      `[MCP WARNING] The server may crash if required files are missing.`,
+    logger.logError(
+      { event: "startup_warn", dir },
+      "Required directory missing — server may crash if required files are missing",
     )
   }
 }
@@ -48,13 +53,21 @@ for (const dir of requiredDirs) {
 const ruleVersions = rulesService.getRuleVersions()
 const promptMeta = promptsService.getPromptMetadata()
 
-console.log(`[MCP] ${constants.MCP_NAME} v${constants.MCP_VERSION} starting...`)
-console.log(
-  `[MCP] Rules loaded     — architecture v${ruleVersions.architectureVersion} | package-policies v${ruleVersions.packagePoliciesVersion}`,
-)
-console.log(
-  `[MCP] Prompt loaded    — ${promptMeta.filename} (${promptMeta.sizeBytes} bytes)`,
-)
+logger.log({
+  event: "startup",
+  name: constants.MCP_NAME,
+  version: constants.MCP_VERSION,
+})
+logger.log({
+  event: "startup_rules",
+  architectureVersion: ruleVersions.architectureVersion,
+  packagePoliciesVersion: ruleVersions.packagePoliciesVersion,
+})
+logger.log({
+  event: "startup_prompt",
+  filename: promptMeta.filename,
+  sizeBytes: promptMeta.sizeBytes,
+})
 
 templatesService.init()
 
@@ -65,7 +78,20 @@ if (workspaceService.getWorkspaceMeta().isConfigured) {
   const detectedType = projectTypeDetector.detect(
     workspaceService.getWorkspaceMeta().path,
   )
-  console.log(`[MCP] Detected project type: ${detectedType}`)
+  logger.log({ event: "startup_detect", projectType: detectedType })
+
+  if (
+    detectedType !== constants.PROJECT_TYPES.UNKNOWN &&
+    detectedType !== "unknown"
+  ) {
+    const adapterPath = path.join(paths.projectTypesDir, detectedType)
+    if (!fs.existsSync(adapterPath)) {
+      logger.logError(
+        { event: "startup_warn", detectedType, expectedAdapterPath: adapterPath },
+        "Project intelligence detected framework but its adapter folder is missing. Framework-specific templates will not be loaded.",
+      )
+    }
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -74,65 +100,30 @@ if (workspaceService.getWorkspaceMeta().isConfigured) {
 
 app.use(cors())
 app.use(express.json())
+app.use(logger.requestLogger)
+
+const logger = require("./services/logger")
+app.use(logger.requestLogger)
 
 // ---------------------------------------------------------------------------
 // Routes
-//
-// Current: routes are defined inline for the Week 1 MVP.
-// Future (Week 2+): each route group will be extracted into routes/ modules
-// and registered here like:
-//   const contextRoutes   = require("./routes/context")
-//   const rulesRoutes     = require("./routes/rules")
-//   const templatesRoutes = require("./routes/templates")
-//   app.use("/", contextRoutes)
-//   app.use("/", rulesRoutes)
-//   app.use("/", templatesRoutes)
 // ---------------------------------------------------------------------------
 
-// Health check
-app.get("/health", (req, res) => {
-  res.status(200).json({
-    status: "ok",
-    message: "MCP Running",
+const mcpRoutes = require("./routes/mcpRoutes")
+app.use("/", mcpRoutes)
+
+// ---------------------------------------------------------------------------
+// Global error handler — always returns JSON (never HTML)
+// Must be registered after all routes; Express identifies it by its 4 arguments.
+// ---------------------------------------------------------------------------
+
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, _next) => {
+  logger.logError({ event: "unhandled_error", method: req.method, path: req.path }, err)
+  res.status(err.status || err.statusCode || 500).json({
     version: constants.MCP_VERSION,
-    name: constants.MCP_NAME,
+    error: err.message || "Internal Server Error",
   })
-})
-
-// ---------------------------------------------------------------------------
-// Future routes (stubs — implemented in later weeks)
-// ---------------------------------------------------------------------------
-// Auto-context endpoint (Week 1 Day 5)
-// Provides a unified JSON payload containing rules and prompt metadata.
-app.get("/auto-context", (req, res) => {
-  const payload = contextPipeline.generate()
-  res.status(200).json(payload)
-})
-
-// GET /rules         → Week 5        (full rules payload)
-
-// ---------------------------------------------------------------------------
-// Template API Endpoints (Week 3, Day 3)
-// ---------------------------------------------------------------------------
-
-// List all templates (lightweight)
-app.get("/templates", (req, res) => {
-  const templates = templatesService.getAllTemplates()
-  res.status(200).json({ templates })
-})
-
-// Fetch single template definition by ID
-app.get("/templates/:id", (req, res) => {
-  const templateId = req.params.id
-  const templateObj = templatesService.getTemplateById(templateId)
-
-  if (!templateObj) {
-    return res
-      .status(404)
-      .json({ error: `Template '${templateId}' not found.` })
-  }
-
-  res.status(200).json(templateObj)
 })
 
 // ---------------------------------------------------------------------------
@@ -140,6 +131,9 @@ app.get("/templates/:id", (req, res) => {
 // ---------------------------------------------------------------------------
 
 app.listen(PORT, () => {
-  console.log(`[MCP] Server running at http://${constants.HOST}:${PORT}`)
-  console.log(`[MCP] Health check:   http://${constants.HOST}:${PORT}/health`)
+  logger.log({
+    event: "server_start",
+    url: "http://" + constants.HOST + ":" + PORT,
+    healthCheck: "http://" + constants.HOST + ":" + PORT + "/health",
+  })
 })

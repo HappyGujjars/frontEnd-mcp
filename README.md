@@ -36,7 +36,7 @@ curl http://localhost:4000/health
 | ------- | ---------------- | --------------- | -------------------------------------- |
 | `GET`   | `/health`        | ✅ Live         | Health check — returns `"MCP Running"` |
 | `GET`   | `/auto-context`  | ✅ Live         | Full structured context for AI agents  |
-| `GET`   | `/rules`         | ⏳ Pending Wk 5 | Full rules payload                     |
+| `GET`   | `/rules`         | ✅ Live         | Full rules payload (merged + overrides)|
 | `GET`   | `/templates`     | ✅ Live         | List all code templates                |
 | `GET`   | `/templates/:id` | ✅ Live         | Fetch a specific template              |
 

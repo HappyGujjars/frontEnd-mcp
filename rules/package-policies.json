@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "version": "0.1.0",
+    "version": "0.2.0",
     "authority": "level-2",
     "description": "Package conflict modes and preferred library policies. Level 2 = policy-based, only enforced if the package is listed here. Unknown packages = follow user freely.",
     "updatedAt": "2026-02-24",
@@ -19,7 +19,7 @@
   "categories": {
     "stateManagement": {
       "preferred": "@reduxjs/toolkit",
-      "conflictMode": "strict",
+      "conflictMode": "warn",
       "alternatives": [],
       "forbidden": [
         {
@@ -27,7 +27,7 @@
           "blockMessage": "Mixing Zustand and Redux creates two state systems in one app — this is an anti-pattern. Choose one: RTK (Redux + RTK Query) OR Zustand + React Query."
         }
       ],
-      "notes": "RTK Query requires Redux Toolkit. If switching to Zustand, RTK Query must also be replaced with @tanstack/react-query. AI must ask user before suggesting this migration."
+      "notes": "Redux Toolkit is the preferred standard. Zustand is acceptable but lower priority — use for simpler apps or when the team prefers it. Never mix Zustand and Redux in one app."
     },
 
     "httpClient": {
@@ -131,6 +131,49 @@
         }
       ],
       "notes": "tslint is forbidden — deprecated since 2019."
+    },
+
+    "routing": {
+      "preferred": "react-router-dom",
+      "conflictMode": "adaptive",
+      "alternatives": ["@tanstack/react-router"],
+      "forbidden": [],
+      "notes": "react-router-dom is standard. TanStack Router is acceptable. Follow project's existing choice."
+    },
+    "uiComponentLibrary": {
+      "preferred": "custom",
+      "conflictMode": "adaptive",
+      "alternatives": ["@mui/material", "antd", "chakra-ui", "radix-ui"],
+      "forbidden": [],
+      "notes": "No strict preference. Use what the project already uses."
+    },
+    "animation": {
+      "preferred": "framer-motion",
+      "conflictMode": "adaptive",
+      "alternatives": ["react-spring", "@react-spring/web"],
+      "forbidden": [],
+      "notes": "Follow project's existing animation library."
+    },
+    "charts": {
+      "preferred": "recharts",
+      "conflictMode": "adaptive",
+      "alternatives": ["victory", "chart.js", "visx"],
+      "forbidden": [],
+      "notes": "Follow project's existing charting library."
+    },
+    "testing": {
+      "preferred": "vitest + @testing-library/react",
+      "conflictMode": "adaptive",
+      "alternatives": ["jest", "react-testing-library"],
+      "forbidden": [],
+      "notes": "Follow project's existing test setup. Vitest + RTL preferred for new projects."
+    },
+    "packageManager": {
+      "preferred": "npm",
+      "conflictMode": "adaptive",
+      "alternatives": ["pnpm", "yarn"],
+      "forbidden": [],
+      "notes": "Never mix package managers in one project. Follow existing lockfile."
     }
   }
 }

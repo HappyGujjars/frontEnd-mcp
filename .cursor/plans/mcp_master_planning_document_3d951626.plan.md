@@ -785,8 +785,8 @@ Lower numbers = lower priority. Higher numbers win.
 
 #### Day 2 — Override system
 
-- Implement global + per-user / per-project override configuration
-- Document override precedence clearly
+- **Already done (Week 4):** Per-project overrides via `.mcp/overrides.json` are implemented in rulesService (packagePolicies, namingConventions, codeStandards merge).
+- **Week 6 scope:** Implement global + per-user override configuration (e.g. config file outside workspace) and document full precedence: project → framework → global defaults.
 
 #### Day 3 — Logging
 
@@ -817,10 +817,11 @@ Lower numbers = lower priority. Higher numbers win.
 2. Cross-reference `package-policies.json` with detected `package.json` payloads.
 3. Hook conflict output into `GET /auto-context`.
 
-**Target structure (end of Week 5):**
+**Target structure (end of Week 5):**  
+*(Layout is at repo/project root — e.g. `frontend_mcp/` or project root — not a subfolder named `local-mcp/`.)*
 
 ```
-local-mcp/
+<project-root>/
 ├── rules/
 │   ├── architecture.json
 │   ├── package-policies.json
@@ -849,7 +850,7 @@ local-mcp/
 
 ## 6. Agent Operating Instructions
 
-**Source of truth:** `AI_MCP_MASTER_PLAN.md` (or this merged document).
+**Source of truth:** This document (`.cursor/plans/mcp_master_planning_document_3d951626.plan.md`) and `prompts/AGENT_SYSTEM_PROMPT.md`. Do not rely on `.antigravity/` copies for current behavior — they are historical; update this file and the progress tracker when changing plans.
 
 **Strict rules:**
 
@@ -964,12 +965,10 @@ If a requested action violates the roadmap: **STOP**. Explain the conflict and r
 
 ## 14. Next Execution
 
-After Day 1 completion → move to **Week 1, Day 2** (Folder Architecture Definition).
+Weeks 1–4 are complete. Next: **Week 5 Day 5** (expand rulesService, expose `GET /rules`, add conflict detection and `conflicts` array to `GET /auto-context`). Do not start Week 5 Day 1–4 work without explicit approval; treat rule files and rulesService as already in place.
 
 ---
 
 ## 15. Deliverable: New Merged File
 
-**Action:** Create a new file `.antigravity/MCP_UNIFIED_MASTER_PLAN.md` containing the merged content above.
-
-**Original files:** Keep `.antigravity/AI_MCP_MASTER_PLAN.md` and `.antigravity/AGENT_SYSTEM_PROMPT.md` unchanged.
+**Status:** Superseded. The merged content lives in this file (`.cursor/plans/mcp_master_planning_document_3d951626.plan.md`). No separate `.antigravity/MCP_UNIFIED_MASTER_PLAN.md` is required unless you want a copy there. Original files `.antigravity/AI_MCP_MASTER_PLAN.md` and `.antigravity/AGENT_SYSTEM_PROMPT.md` remain as historical reference.

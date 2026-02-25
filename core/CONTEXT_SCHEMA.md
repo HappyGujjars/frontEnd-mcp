@@ -38,9 +38,16 @@ interface McpContext {
     versions: {
       architectureVersion: string
       packagePoliciesVersion: string
+      namingConventionsVersion?: string
+      codeStandardsVersion?: string
+    }
+    authorityLevels: {
+      level1: string // Architecture rules are absolute; never override
+      level2: string // Package/naming/code rules only when listed; unknown = follow user freely
     }
     architecture: ArchitectureRules // From rules/architecture.json
     packagePolicies: PackagePolicies // From rules/package-policies.json
+    conflicts: ConflictEntry[] // Package conflicts vs package-policies (Week 5); empty if none
   }
   templates: {
     action: string // Instructions for the AI on how to access templates
@@ -118,5 +125,22 @@ interface PackagePolicies {
       notes: string
     }
   >
+}
+```
+
+### `rules.conflicts` (Week 5)
+
+Array of detected package conflicts between the workspace `package.json` and `package-policies.json`. Agents use this to apply conflictMode (block, warn, ask). Unknown packages do not appear (silent pass-through).
+
+```typescript
+interface ConflictEntry {
+  category: string           // e.g. "dateHandling", "css"
+  detected: string           // Package found in project (e.g. "moment", "sass")
+  preferred: string          // MCP-preferred package
+  conflictMode: "strict" | "warn" | "adaptive" | "ask"
+  severity: "error" | "warning" | "info"
+  askMessage?: string        // Present when conflictMode === "ask"
+  askRequired?: boolean      // true when AI must pause and ask user
+  blockMessage?: string     // Present when conflictMode === "strict" or forbidden
 }
 ```

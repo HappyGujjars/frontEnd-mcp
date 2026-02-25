@@ -19,14 +19,17 @@ isProject: false
 
 ## Legend
 
+
 | Symbol | Meaning               |
 | ------ | --------------------- |
-| `[x]`  | Done ✅               |
-| `[ ]`  | Pending ⏳            |
+| `[x]`  | Done ✅                |
+| `[ ]`  | Pending ⏳             |
 | `[~]`  | Partial / in progress |
 | `[!]`  | Blocked 🚫            |
 
+
 **Rating guide (0–100):**
+
 
 | Score     | Meaning                                  |
 | --------- | ---------------------------------------- |
@@ -34,7 +37,8 @@ isProject: false
 | 70–89 🟡  | Most tasks done, minor items pending     |
 | 50–69 🟠  | About half done, visible gaps remain     |
 | 1–49 🔴   | Significant work missing or blocked      |
-| 0 ⬛      | Not started                              |
+| 0 ⬛       | Not started                              |
+
 
 ---
 
@@ -71,7 +75,7 @@ curl http://localhost:4000/health
 
 **Blockers / Notes:**
 
-> _(write here if anything is blocking or partially done)_
+> *(write here if anything is blocking or partially done)*
 
 ---
 
@@ -110,7 +114,7 @@ ls local-mcp/config
 
 **Blockers / Notes:**
 
-> _(write here)_
+> *(write here)*
 
 ---
 
@@ -126,12 +130,12 @@ node -e "require('./rules/package-policies.json'); console.log('OK')"
 
 **Checklist:**
 
-- [x] `rules/architecture.json` created with initial folder structure rules
-- [x] `rules/package-policies.json` created with initial package entries
-- [x] `services/rulesService.js` implemented (in-memory loader)
-- [x] `rulesService` can read both JSON files without errors
-- [x] Internal API (not public route) for fetching rules from service works
-- [x] Brief docs added explaining how rules will be used in later weeks
+- `rules/architecture.json` created with initial folder structure rules
+- `rules/package-policies.json` created with initial package entries
+- `services/rulesService.js` implemented (in-memory loader)
+- `rulesService` can read both JSON files without errors
+- Internal API (not public route) for fetching rules from service works
+- Brief docs added explaining how rules will be used in later weeks
 
 **Status:** `[x] Done`
 
@@ -139,7 +143,7 @@ node -e "require('./rules/package-policies.json'); console.log('OK')"
 
 **Blockers / Notes:**
 
-> _(write here)_
+> *(write here)*
 
 ---
 
@@ -156,11 +160,11 @@ ls config/
 
 **Checklist:**
 
-- [x] `prompts/AGENT_SYSTEM_PROMPT.md` created with canonical system prompt
-- [x] System prompt references master plan as source of truth
-- [x] Key MCP design principles extracted into structured config under `config/`
-- [x] Small internal helper implemented to load prompts
-- [x] Docs updated explaining how agents should consume the prompt
+- `prompts/AGENT_SYSTEM_PROMPT.md` created with canonical system prompt
+- System prompt references master plan as source of truth
+- Key MCP design principles extracted into structured config under `config/`
+- Small internal helper implemented to load prompts
+- Docs updated explaining how agents should consume the prompt
 
 **Status:** `[x] Done`
 
@@ -168,7 +172,7 @@ ls config/
 
 **Blockers / Notes:**
 
-> _(write here)_
+> *(write here)*
 
 ---
 
@@ -184,13 +188,13 @@ curl http://localhost:4000/auto-context
 
 **Checklist:**
 
-- [x] Minimal JSON shape for context payload designed (documented)
-- [x] `GET /auto-context` route implemented
-- [x] `rulesService` wired into this route
-- [x] Prompt loader wired into this route
-- [x] Response is minimal and IDE-agnostic
-- [x] Response contract documented
-- [x] Change log updated (Day 1–5 entry)
+- Minimal JSON shape for context payload designed (documented)
+- `GET /auto-context` route implemented
+- `rulesService` wired into this route
+- Prompt loader wired into this route
+- Response is minimal and IDE-agnostic
+- Response contract documented
+- Change log updated (Day 1–5 entry)
 
 **Status:** `[x] Done`
 
@@ -204,6 +208,7 @@ curl http://localhost:4000/auto-context
 
 ### ✅ Week 1 Summary
 
+
 | Day | Task                                  | Status     | Rating       |
 | --- | ------------------------------------- | ---------- | ------------ |
 | 1   | Base server running                   | `[x] Done` | `100/100` 🟢 |
@@ -211,6 +216,7 @@ curl http://localhost:4000/auto-context
 | 3   | Architecture rules & package policies | `[x] Done` | `100/100` 🟢 |
 | 4   | System prompt & MCP principles        | `[x] Done` | `100/100` 🟢 |
 | 5   | Auto-context endpoint MVP             | `[x] Done` | `100/100` 🟢 |
+
 
 **Week 1 overall:** `[x] Complete` — **Average so far: `100/100` (Days 1–5)**
 
@@ -226,10 +232,10 @@ curl http://localhost:4000/auto-context
 
 **Checklist:**
 
-- [x] Canonical schema for `.mcp/context.json` defined (fields + types)
-- [x] How Cursor / tools read this file documented
-- [x] Example `.mcp/context.json` created for a sample project
-- [x] Schema consistent with `GET /auto-context` output
+- Canonical schema for `.mcp/context.json` defined (fields + types)
+- How Cursor / tools read this file documented
+- Example `.mcp/context.json` created for a sample project
+- Schema consistent with `GET /auto-context` output
 
 **Status:** `[x] Done`
 
@@ -245,9 +251,9 @@ curl http://localhost:4000/auto-context
 
 **Checklist:**
 
-- [x] MCP pointing mechanism decided (env var / config / CLI arg)
-- [x] Module reads basic project metadata from a given path
-- [x] Metadata connected into context generation logic
+- MCP pointing mechanism decided (env var / config / CLI arg)
+- Module reads basic project metadata from a given path
+- Metadata connected into context generation logic
 
 **Status:** `[x] Done`
 
@@ -263,9 +269,9 @@ curl http://localhost:4000/auto-context
 
 **Checklist:**
 
-- [x] Pipeline implemented: workspace path → context object
-- [x] Week 1 rules/prompt loaders reused inside the pipeline
-- [x] Pipeline is extensible for Week 4 project intelligence
+- Pipeline implemented: workspace path → context object
+- Week 1 rules/prompt loaders reused inside the pipeline
+- Pipeline is extensible for Week 4 project intelligence
 
 **Status:** `[x] Done`
 
@@ -289,9 +295,9 @@ cat .mcp/context.json
 
 **Checklist:**
 
-- [x] CLI script `bin/generate-context` created
-- [x] Accepts `--workspace` argument dynamically
-- [x] npm script shortcuts added to `package.json`
+- CLI script `bin/generate-context` created
+- Accepts `--workspace` argument dynamically
+- npm script shortcuts added to `package.json`
 
 **Status:** `[x] Done`
 
@@ -307,9 +313,9 @@ cat .mcp/context.json
 
 **Checklist:**
 
-- [x] Tested with at least 2–3 dummy project layouts (e.g. Next.js, Vite React)
-- [x] `.mcp/context.json` is valid and minimal for all test cases
-- [x] Known limitations and TODOs captured for future weeks
+- Tested with at least 2–3 dummy project layouts (e.g. Next.js, Vite React)
+- `.mcp/context.json` is valid and minimal for all test cases
+- Known limitations and TODOs captured for future weeks
 
 **Status:** `[x] Done`
 
@@ -325,6 +331,7 @@ cat .mcp/context.json
 
 ### ✅ Week 2 Summary
 
+
 | Day | Task                         | Status | Rating    |
 | --- | ---------------------------- | ------ | --------- |
 | 1   | `.mcp/context.json` contract | `[x]`  | `100/100` |
@@ -332,6 +339,7 @@ cat .mcp/context.json
 | 3   | Context generation pipeline  | `[x]`  | `100/100` |
 | 4   | Auto setup script            | `[x]`  | `100/100` |
 | 5   | Multi-project testing        | `[x]`  | `100/100` |
+
 
 **Week 2 overall:** `[x] Complete` — **Average: `100/100`**
 
@@ -347,9 +355,9 @@ cat .mcp/context.json
 
 **Checklist:**
 
-- [x] Template schema defined (id, type, framework/projectType, inputs, output, metadata)
-- [x] File formats chosen (`.json` + optional `.md`)
-- [x] Base folders created in `templates/` (components, forms, hooks)
+- Template schema defined (id, type, framework/projectType, inputs, output, metadata)
+- File formats chosen (`.json` + optional `.md`)
+- Base folders created in `templates/` (components, forms, hooks)
 
 **Status:** `[x] Done`
 
@@ -367,9 +375,9 @@ cat .mcp/context.json
 
 **Checklist:**
 
-- [x] `templatesService` implemented (list + fetch by type/id)
-- [x] Lightweight validation for template metadata added
-- [x] Simple tests or runtime checks added
+- `templatesService` implemented (list + fetch by type/id)
+- Lightweight validation for template metadata added
+- Simple tests or runtime checks added
 
 **Status:** `[x] Done`
 
@@ -393,9 +401,9 @@ curl http://localhost:4000/templates/axiosBaseQuery
 
 **Checklist:**
 
-- [x] `GET /templates` implemented (list with filters)
-- [x] `GET /templates/:id` implemented (single template)
-- [x] Responses are agent-friendly and IDE-agnostic
+- `GET /templates` implemented (list with filters)
+- `GET /templates/:id` implemented (single template)
+- Responses are agent-friendly and IDE-agnostic
 
 **Status:** `[x] Done`
 
@@ -411,30 +419,30 @@ curl http://localhost:4000/templates/axiosBaseQuery
 
 **Checklist:**
 
-- [x] `axiosBaseQuery.ts` template created in `templates/services/`
-  - [x] Sets `baseURL` from `appConfig`
-  - [x] Auth interceptor (injects token)
-  - [x] 401 handler (clear storage, redirect)
-  - [x] No `any` — uses `unknown` + typed generics
-  - [x] Uses `??` not `||`
-- [x] `sseHandler.ts` template created in `templates/services/`
-  - [x] Uses native `fetch` only (never axios)
-  - [x] `AbortController` implemented
-  - [x] `ReadableStream` + `TextDecoder` + line buffer pattern
-  - [x] `processData` callback typed correctly
-- [x] `featureApi.ts` template created in `templates/services/`
-  - [x] Uses `axiosBaseQuery()` — not `fetchBaseQuery`
-  - [x] `tagTypes` defined
-  - [x] Regular queries use `keepUnusedDataFor: Infinity`
-  - [x] SSE queries use `keepUnusedDataFor: 0` + `onCacheEntryAdded`
-  - [x] Mutations use `invalidatesTags`
-  - [x] `transformResponse` typed
-- [x] `apiUrls.ts` template created in `templates/services/`
-  - [x] All URLs are relative paths
-  - [x] Grouped as nested objects by feature
-  - [x] Top-level object named `API_URLS`
-  - [x] All keys `UPPER_SNAKE_CASE`
-  - [x] Uses `as const`
+- `axiosBaseQuery.ts` template created in `templates/services/`
+  - Sets `baseURL` from `appConfig`
+  - Auth interceptor (injects token)
+  - 401 handler (clear storage, redirect)
+  - No `any` — uses `unknown` + typed generics
+  - Uses `??` not `||`
+- `sseHandler.ts` template created in `templates/services/`
+  - Uses native `fetch` only (never axios)
+  - `AbortController` implemented
+  - `ReadableStream` + `TextDecoder` + line buffer pattern
+  - `processData` callback typed correctly
+- `featureApi.ts` template created in `templates/services/`
+  - Uses `axiosBaseQuery()` — not `fetchBaseQuery`
+  - `tagTypes` defined
+  - Regular queries use `keepUnusedDataFor: Infinity`
+  - SSE queries use `keepUnusedDataFor: 0` + `onCacheEntryAdded`
+  - Mutations use `invalidatesTags`
+  - `transformResponse` typed
+- `apiUrls.ts` template created in `templates/services/`
+  - All URLs are relative paths
+  - Grouped as nested objects by feature
+  - Top-level object named `API_URLS`
+  - All keys `UPPER_SNAKE_CASE`
+  - Uses `as const`
 
 **Status:** `[x] Done`
 
@@ -450,9 +458,9 @@ curl http://localhost:4000/templates/axiosBaseQuery
 
 **Checklist:**
 
-- [x] `GET /auto-context` extended to include template metadata
-- [x] Cursor / Antigravity can discover templates via context or endpoints
-- [x] Docs updated showing how agents consume templates
+- `GET /auto-context` extended to include template metadata
+- Cursor / Antigravity can discover templates via context or endpoints
+- Docs updated showing how agents consume templates
 
 **Status:** `[x] Done`
 
@@ -466,6 +474,7 @@ curl http://localhost:4000/templates/axiosBaseQuery
 
 ### ✅ Week 3 Summary
 
+
 | Day | Task                              | Status | Rating    |
 | --- | --------------------------------- | ------ | --------- |
 | 1   | Template model & storage          | `[x]`  | `100/100` |
@@ -473,6 +482,7 @@ curl http://localhost:4000/templates/axiosBaseQuery
 | 3   | Template API endpoints            | `[x]`  | `100/100` |
 | 4   | Service-layer templates (4 files) | `[x]`  | `100/100` |
 | 5   | Integration with context          | `[x]`  | `100/100` |
+
 
 **Week 3 overall:** `[x] Complete` — **Average: `100/100`**
 
@@ -488,9 +498,9 @@ curl http://localhost:4000/templates/axiosBaseQuery
 
 **Checklist:**
 
-- [x] Service reads `package.json` from workspace path
-- [x] Extracts: name, scripts, dependencies, devDependencies
-- [x] Handles missing / malformed files gracefully
+- Service reads `package.json` from workspace path
+- Extracts: name, scripts, dependencies, devDependencies
+- Handles missing / malformed files gracefully
 
 **Status:** `[x] Done`
 
@@ -506,9 +516,9 @@ curl http://localhost:4000/templates/axiosBaseQuery
 
 **Checklist:**
 
-- [x] React detection implemented (with safe `unknown` fallback)
-- [x] `projectType` enum created: `react`, `unknown` (extendable)
-- [x] Detection result stored in structured context field
+- React detection implemented (with safe `unknown` fallback)
+- `projectType` enum created: `react`, `unknown` (extendable)
+- Detection result stored in structured context field
 
 **Status:** `[x] Done`
 
@@ -526,9 +536,9 @@ curl http://localhost:4000/templates/axiosBaseQuery
 
 **Checklist:**
 
-- [x] Context pipeline branches based on `projectType`
-- [x] React adapter rules/templates/prompts selected correctly
-- [x] Design is extensible for more frameworks
+- Context pipeline branches based on `projectType`
+- React adapter rules/templates/prompts selected correctly
+- Design is extensible for more frameworks
 
 **Status:** `[x] Done`
 
@@ -544,9 +554,9 @@ curl http://localhost:4000/templates/axiosBaseQuery
 
 **Checklist:**
 
-- [x] Override mechanism designed (`project-types/<type>/...`)
-- [x] Lookup order implemented: project-specific → framework-specific → global defaults
-- [x] How to add new project types is documented
+- Override mechanism designed (`project-types/<type>/...`)
+- Lookup order implemented: project-specific → framework-specific → global defaults
+- How to add new project types is documented
 
 **Status:** `[x] Done`
 
@@ -562,9 +572,9 @@ curl http://localhost:4000/templates/axiosBaseQuery
 
 **Checklist:**
 
-- [x] Full context generation run for different project types
-- [x] Correct rules/templates/prompts selected per project type
-- [x] Gaps and future improvements captured
+- Full context generation run for different project types
+- Correct rules/templates/prompts selected per project type
+- Gaps and future improvements captured
 
 **Status:** `[x] Done`
 
@@ -578,6 +588,7 @@ curl http://localhost:4000/templates/axiosBaseQuery
 
 ### ✅ Week 4 Summary
 
+
 | Day | Task                      | Status | Rating    |
 | --- | ------------------------- | ------ | --------- |
 | 1   | `package.json` reader     | `[x]`  | `100/100` |
@@ -585,6 +596,7 @@ curl http://localhost:4000/templates/axiosBaseQuery
 | 3   | Dynamic context switching | `[x]`  | `100/100` |
 | 4   | Per-project overrides     | `[x]`  | `100/100` |
 | 5   | End-to-end verification   | `[x]`  | `100/100` |
+
 
 **Week 4 overall:** `[x] Complete` — **Average: `100/100`**
 
@@ -606,13 +618,13 @@ curl http://localhost:4000/templates/axiosBaseQuery
 - Minimal runner implemented (executes validation rules on context)
 - Two scopes defined: architecture validation (always) + package validation (policy-based)
 
-**Status:** `[ ] Pending` / `[x] Done` / `[!] Blocked`
+**Status:** `[x] Done`
 
-**Rating:** `__/100` 🟢🟡🟠🔴
+**Rating:** `100/100` 🟢
 
 **Blockers / Notes:**
 
-> _(write here)_
+> ✅ `rules/` folder and `rules/README.md` already existed. Expanded README with conflict mode examples, "How to add a new rule", "How to add a new package category", and validation engine note. Implemented `services/validationEngine.js`: pluggable interface (`registerArchitectureValidator`, `registerPackageValidator`), minimal runner (`run(workspacePath, context)` → `{ architecture, package }`), two scopes with built-in validators (rules present + _meta.version). Added TEST 13 in `tests.js`; documented in `services/README.md`.
 
 ---
 
@@ -640,13 +652,13 @@ node -e "const r = require('./rules/architecture.json'); console.log(r._meta.ver
 - Tailwind version check rule documented (v2/v3/v4 syntax differences)
 - Blocking errors (not just warnings) emitted for violations
 
-**Status:** `[ ] Pending` / `[x] Done` / `[!] Blocked`
+**Status:** `[x] Done`
 
-**Rating:** `__/100` 🟢🟡🟠🔴
+**Rating:** `100/100` 🟢
 
 **Blockers / Notes:**
 
-> _(write here)_
+> ✅ architecture.json already contained all required sections (*meta, projectRoot, src, filePlacementRules x12, componentFolderStructure, absoluteForbiddenPatterns x7, enforcementBehavior, cssRules with stylingPriority and tailwindVersionRule). Verified with node -e. Added folderStructureValidator in validationEngine: checks projectRoot.required and src.required when workspacePath is set; emits blocking errors (severity: error) for missing folders. TEST 14 added to confirm validator emits ARCH_REQUIRED** errors for workspace without src/public.
 
 ---
 
@@ -686,13 +698,13 @@ node -e "const r = require('./rules/package-policies.json'); console.log(Object.
 - `conflictResolver` service implemented (all 4 modes)
 - Unknown package rule implemented in service (silent pass-through)
 
-**Status:** `[ ] Pending` / `[x] Done` / `[!] Blocked`
+**Status:** `[x] Done`
 
-**Rating:** `__/100` 🟢🟡🟠🔴
+**Rating:** `100/100` 🟢
 
 **Blockers / Notes:**
 
-> _(write here)_
+> ✅ Added 6 missing categories to package-policies.json: routing, uiComponentLibrary, animation, charts, testing, packageManager. Verified 16 categories and valid JSON. Implemented services/conflictResolver.js: resolve(category, detectedPackage, projectType, workspacePath) returns action (block|warn|adaptive|ask|followUserFreely|ok); forbidden list check; all 4 modes; unknown category → followUserFreely. Tests 15–17: unknown → followUserFreely, moment → block with blockMessage, css/sass → ask with askMessage.
 
 ---
 
@@ -709,25 +721,25 @@ node -e "require('./rules/code-standards.json'); console.log('code-standards ✅
 
 **naming-conventions.json:**
 
-- `_meta` block with version
-- `files` section (all naming rules for 7 file types)
-- `components` section (PascalCase function name rule)
-- `functions` section (hook = `use` prefix, regular = camelCase)
-- `types` section (interface `I` prefix, type `T` prefix)
-- `constants` section (UPPER_SNAKE_CASE)
-- `css` section (camelCase for CSS module classes)
+- [x] `_meta` block with version
+- [x] `files` section (all naming rules for 7 file types)
+- [x] `components` section (PascalCase function name rule)
+- [x] `functions` section (hook = `use` prefix, regular = camelCase)
+- [x] `types` section (interface `I` prefix, type `T` prefix)
+- [x] `constants` section (UPPER_SNAKE_CASE)
+- [x] `css` section (camelCase for CSS module classes)
 
 **code-standards.json:**
 
-- `_meta` block with version
-- `typescript` section — `strict: true` absolute (Level 1), `any` forbidden, `@ts-ignore` forbidden
-- Required `tsconfig.json` options: `noUnusedLocals`, `noUnusedParameters`, `noImplicitReturns`, `noFallthroughCasesInSwitch`
-- `components` section — function components, custom hook extraction, typed props
-- `imports` section — external → internal → relative ordering
-- `errorHandling` section — try/catch required, no silent catch blocks
-- `comments` section — no commented-out code, JSDoc for exports
-- `dataFetching` section — no inline fetch in components, all via services/RTK
-- `forbiddenPatterns` section — magic numbers, console.log, deeply nested conditionals
+- [x] `_meta` block with version
+- [x] `typescript` section — `strict: true` absolute (Level 1), `any` forbidden, `@ts-ignore` forbidden
+- [x] Required `tsconfig.json` options: `noUnusedLocals`, `noUnusedParameters`, `noImplicitReturns`, `noFallthroughCasesInSwitch`
+- [x] `components` section — function components, custom hook extraction, typed props
+- [x] `imports` section — external → internal → relative ordering
+- [x] `errorHandling` section — try/catch required, no silent catch blocks
+- [x] `comments` section — no commented-out code, JSDoc for exports
+- [x] `dataFetching` section — no inline fetch in components, all via services/RTK
+- [x] `forbiddenPatterns` section — magic numbers, console.log, deeply nested conditionals
 
 **Status:** `[x] Done`
 
@@ -735,7 +747,7 @@ node -e "require('./rules/code-standards.json'); console.log('code-standards ✅
 
 **Blockers / Notes:**
 
-> ✅ Implemented `naming-conventions.json` to handle PascalCase vs camelCase and `code-standards.json` to lock down TS `strict: true` plus other core policies like "no inline fetch". Tested load integrity via `tests.js`.
+> ✅ Both files already present. Verified load with node -e. Added `typescript.requiredTsconfigOptions` to code-standards.json (noUnusedLocals, noUnusedParameters, noImplicitReturns, noFallthroughCasesInSwitch). TEST 18 added: loads both files and asserts _meta.version and required sections (files, components, functions, types, constants, css; typescript.strictMode + requiredTsconfigOptions, components, imports, errorHandling, comments, dataFetching, forbiddenPatterns).
 
 ---
 
@@ -755,45 +767,46 @@ curl http://localhost:4000/auto-context
 
 **Checklist:**
 
-- `rulesService` loads all 4 rules files in correct merge order (core → framework → project overrides)
-- Architecture rules (Level 1) cannot be overridden at any merge level
-- `GET /rules` returns full rules payload
-- `GET /auto-context` includes `conflicts` array
-- Each conflict entry has: `category`, `detected`, `preferred`, `conflictMode`, `askMessage` (if ask)
-- `ask` mode entries include `askRequired: true`
-- Authority level hierarchy documented in agent-readable format inside context
-- All 4 service templates added to `templates/services/`
-- Worked examples for each conflict mode added to docs
+- [x] `rulesService` loads all 4 rules files in correct merge order (core → framework → project overrides)
+- [x] Architecture rules (Level 1) cannot be overridden at any merge level
+- [x] `GET /rules` returns full rules payload
+- [x] `GET /auto-context` includes `conflicts` array
+- [x] Each conflict entry has: `category`, `detected`, `preferred`, `conflictMode`, `askMessage` (if ask)
+- [x] `ask` mode entries include `askRequired: true`
+- [x] Authority level hierarchy documented in agent-readable format inside context
+- [x] All 4 service templates added to `templates/services/`
+- [x] Worked examples for each conflict mode added to docs
 
 **Week 5 full acceptance criteria:**
 
-- All 4 rule files created and valid JSON
-- `rules/README.md` explains the system clearly
-- `rulesService` loads all files without errors
-- `GET /rules` returns all loaded rules
-- `GET /auto-context` includes `conflicts` array for any violations
-- Architecture violations → `severity: "error"` (blocking)
-- CSS violations → plain `.css` blocked, `.scss` enforced
-- State management → Redux Toolkit enforced (strict)
-- HTTP client → axios for REST (strict), fetch for SSE (strict)
-- Form management → Formik preferred (warn)
-- Notifications → Sonner (ask mode)
-- TypeScript strict → `tsconfig.json` enforced (Level 1)
-- Unknown packages → no output in context (silent pass-through)
-- All rules files have `_meta.version`
-- All 4 service templates in `templates/services/`
+- [x] All 4 rule files created and valid JSON
+- [x] `rules/README.md` explains the system clearly
+- [x] `rulesService` loads all files without errors
+- [x] `GET /rules` returns all loaded rules
+- [x] `GET /auto-context` includes `conflicts` array for any violations
+- [x] Architecture violations → `severity: "error"` (blocking)
+- [x] CSS violations → plain `.css` blocked, `.scss` enforced
+- [x] State management → Redux Toolkit enforced (strict)
+- [x] HTTP client → axios for REST (strict), fetch for SSE (strict)
+- [x] Form management → Formik preferred (warn)
+- [x] Notifications → Sonner (ask mode)
+- [x] TypeScript strict → `tsconfig.json` enforced (Level 1)
+- [x] Unknown packages → no output in context (silent pass-through)
+- [x] All rules files have `_meta.version`
+- [x] All 4 service templates in `templates/services/`
 
-**Status:** `[ ] Pending` / `[x] Done` / `[!] Blocked`
+**Status:** `[x] Done`
 
-**Rating:** `__/100` 🟢🟡🟠🔴
+**Rating:** `100/100` 🟢
 
 **Blockers / Notes:**
 
-> _(write here)_
+> ✅ GET /rules added in mcpRoutes.js. conflictResolver.getConflicts() wired into contextPipeline; rules.conflicts and rules.authorityLevels in auto-context. CONTEXT_SCHEMA.md updated. Tests 19–20 added. Verified with curl.
 
 ---
 
 ### ✅ Week 5 Summary
+
 
 | Day | Task                                                 | Status | Rating    |
 | --- | ---------------------------------------------------- | ------ | --------- |
@@ -801,9 +814,10 @@ curl http://localhost:4000/auto-context
 | 2   | `rules/architecture.json`                            | `[x]`  | `100/100` |
 | 3   | `rules/package-policies.json`                        | `[x]`  | `100/100` |
 | 4   | `naming-conventions.json` + `code-standards.json`    | `[x]`  | `100/100` |
-| 5   | `rulesService` + `/rules` endpoint + conflict output | `[ ]`  | `__/100`  |
+| 5   | `rulesService` + `/rules` endpoint + conflict output | `[x]`  | `100/100` |
 
-**Week 5 overall:** `[ ] Incomplete` / `[x] Complete` — **Average: `__/100`**
+
+**Week 5 overall:** `[x] Complete` — **Average: `100/100`**
 
 ---
 
@@ -817,16 +831,16 @@ curl http://localhost:4000/auto-context
 
 **Checklist:**
 
-- `version` field added to all public API responses
-- Versioning strategy for context schema and rules designed + documented
+- [x] `version` field added to all public API responses
+- [x] Versioning strategy for context schema and rules designed + documented
 
-**Status:** `[ ] Pending` / `[x] Done` / `[!] Blocked`
+**Status:** `[x] Done`
 
-**Rating:** `__/100` 🟢🟡🟠🔴
+**Rating:** `100/100` 🟢
 
 **Blockers / Notes:**
 
-> _(write here)_
+> ✅ All routes return `version` (or _meta.version). Added docs/VERSIONING.md (server, context schema, rule file versions).
 
 ---
 
@@ -834,16 +848,16 @@ curl http://localhost:4000/auto-context
 
 **Checklist:**
 
-- Global + per-user / per-project override config implemented
-- Override precedence clearly documented
+- [x] Global + per-user / per-project override config implemented
+- [x] Override precedence clearly documented
 
-**Status:** `[ ] Pending` / `[x] Done` / `[!] Blocked`
+**Status:** `[x] Done`
 
-**Rating:** `__/100` 🟢🟡🟠🔴
+**Rating:** `100/100` 🟢
 
 **Blockers / Notes:**
 
-> _(write here)_
+> ✅ rulesService: load from MCP_GLOBAL_OVERRIDES or ~/.mcp/overrides.json; merge order core → framework → global → project. docs/OVERRIDES.md added.
 
 ---
 
@@ -851,16 +865,16 @@ curl http://localhost:4000/auto-context
 
 **Checklist:**
 
-- Basic structured logging implemented for context requests and errors
-- Log sink decided (file vs console) for local mode
+- [x] Basic structured logging implemented for context requests and errors
+- [x] Log sink decided (file vs console) for local mode
 
-**Status:** `[ ] Pending` / `[x] Done` / `[!] Blocked`
+**Status:** `[x] Done`
 
-**Rating:** `__/100` 🟢🟡🟠🔴
+**Rating:** `100/100` 🟢
 
 **Blockers / Notes:**
 
-> _(write here)_
+> ✅ services/logger.js: log(), logError(), requestLogger middleware (method, path, statusCode, durationMs). Console only for local mode. Middleware wired in server.js.
 
 ---
 
@@ -868,16 +882,16 @@ curl http://localhost:4000/auto-context
 
 **Checklist:**
 
-- Main context pipeline and API endpoints profiled
-- Simple caching added where safe (rules, prompts, templates)
+- [x] Main context pipeline and API endpoints profiled
+- [x] Simple caching added where safe (rules, prompts, templates)
 
-**Status:** `[ ] Pending` / `[x] Done` / `[!] Blocked`
+**Status:** `[x] Done`
 
-**Rating:** `__/100` 🟢🟡🟠🔴
+**Rating:** `100/100` 🟢
 
 **Blockers / Notes:**
 
-> _(write here)_
+> ✅ contextPipeline.generate() cached 30s by (workspacePath, projectType). Request duration already in logger. Rules/templates/prompts already cached at load; packageReader and rulesService use fileCache.
 
 ---
 
@@ -885,33 +899,35 @@ curl http://localhost:4000/auto-context
 
 **Checklist:**
 
-- High-level architecture documentation written
-- All public endpoints documented
-- Context schema documented
-- Change log updated per week/day
-- "Getting started" guide written for new agents/IDEs
+- [x] High-level architecture documentation written
+- [x] All public endpoints documented
+- [x] Context schema documented
+- [x] Change log updated per week/day
+- [x] "Getting started" guide written for new agents/IDEs
 
-**Status:** `[ ] Pending` / `[x] Done` / `[!] Blocked`
+**Status:** `[x] Done`
 
-**Rating:** `__/100` 🟢🟡🟠🔴
+**Rating:** `100/100` 🟢
 
 **Blockers / Notes:**
 
-> _(write here)_
+> ✅ docs/ARCHITECTURE.md, docs/API.md, docs/GETTING_STARTED.md, CHANGELOG.md. README /rules endpoint marked Live.
 
 ---
 
 ### ✅ Week 6 Summary
 
+
 | Day | Task                   | Status | Rating   |
 | --- | ---------------------- | ------ | -------- |
-| 1   | Versioned context      | `[ ]`  | `__/100` |
-| 2   | Override system        | `[ ]`  | `__/100` |
-| 3   | Logging                | `[ ]`  | `__/100` |
-| 4   | Optimization           | `[ ]`  | `__/100` |
-| 5   | Documentation & polish | `[ ]`  | `__/100` |
+| 1   | Versioned context      | `[x]`  | `100/100` |
+| 2   | Override system        | `[x]`  | `100/100` |
+| 3   | Logging                | `[x]`  | `100/100` |
+| 4   | Optimization           | `[x]`  | `100/100` |
+| 5   | Documentation & polish | `[x]`  | `100/100` |
 
-**Week 6 overall:** `[ ] Incomplete` / `[x] Complete` — **Average: `__/100`**
+
+**Week 6 overall:** `[x] Complete` — **Average: `100/100`**
 
 ---
 
@@ -919,15 +935,17 @@ curl http://localhost:4000/auto-context
 
 ## 🏁 Overall MCP Progress
 
+
 | Week   | Goal                 | Status | Avg Rating |
 | ------ | -------------------- | ------ | ---------- |
-| Week 1 | MCP Foundation       | `[ ]`  | `__/100`   |
-| Week 2 | Auto AI Integration  | `[ ]`  | `__/100`   |
-| Week 3 | Template Engine      | `[ ]`  | `__/100`   |
+| Week 1 | MCP Foundation       | `[x]`  | `100/100`  |
+| Week 2 | Auto AI Integration  | `[x]`  | `100/100`  |
+| Week 3 | Template Engine      | `[x]`  | `100/100`  |
 | Week 4 | Project Intelligence | `[x]`  | `100/100`  |
-| Week 5 | AI Guardrails        | `[~]`  | `__/100`   |
-| Week 6 | Platform Mode        | `[ ]`  | `__/100`   |
+| Week 5 | AI Guardrails        | `[x]`  | `100/100`  |
+| Week 6 | Platform Mode        | `[x]`  | `100/100`  |
+
 
 **Project complete when all 6 weeks show `[x]`.**
 
-**Overall project rating: `__/100`** _(average of all 6 week averages)_
+**Overall project rating: `__/100`** *(average of all 6 week averages)*

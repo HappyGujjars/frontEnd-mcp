@@ -1,26 +1,17 @@
 "use strict"
 
 const path = require("path")
+const os = require("os")
 const paths = require("../config/paths")
 
 // ---------------------------------------------------------------------------
 // rulesService — In-memory rules loader
 //
-// Responsibilities:
-//   - Load rules/architecture.json and rules/package-policies.json at startup
-//   - Expose a clean internal API for the rest of the server to consume
-//   - Never know about HTTP (no req/res here — that's routes' job)
-//
-// Usage:
-//   const rulesService = require("./services/rulesService")
-//   const rules        = rulesService.getRules()
-//   const arch         = rulesService.getArchitectureRules()
-//   const policies     = rulesService.getPackagePolicies()
-//
 // Merge order (higher = higher priority, wins on conflict):
-//   1. Core rules (rules/*.json)                   ← loaded here (Week 1)
-//   2. Framework adapter rules                      ← project-types/<type>/rules/ (Week 4)
-//   3. Project-level overrides                      ← .mcp/overrides.json (Week 6)
+//   1. Core rules (rules/*.json)
+//   2. Framework adapter rules (project-types/<type>/rules/)
+//   3. Global/per-user overrides (Week 6: MCP_GLOBAL_OVERRIDES or ~/.mcp/overrides.json)
+//   4. Project-level overrides (.mcp/overrides.json in workspace)
 //
 // Note: Architecture rules (Level 1) can NEVER be overridden at any level.
 // ---------------------------------------------------------------------------
@@ -68,9 +59,29 @@ function deepMerge(target, ...sources) {
   if (!sources.length) return target
   const source = sources.shift()
 
+  if (Array.isArray(target) && Array.isArray(source)) {
+    // Concatenate arrays and deduplicate based on value (works for primitives, objects need custom logic but this suffices for current JSON structures)
+    const combined = target.concat(source)
+    const unique = []
+    const seen = new Set()
+    for (const item of combined) {
+      const key = typeof item === "object" ? JSON.stringify(item) : item
+      if (!seen.has(key)) {
+        seen.add(key)
+        unique.push(item)
+      }
+    }
+    target.length = 0 // clear array
+    target.push(...unique) // push unique items
+    return deepMerge(target, ...sources)
+  }
+
   if (isObject(target) && isObject(source)) {
     for (const key in source) {
-      if (isObject(source[key])) {
+      if (Array.isArray(source[key])) {
+        if (!target[key]) Object.assign(target, { [key]: [] })
+        deepMerge(target[key], source[key])
+      } else if (isObject(source[key])) {
         if (!target[key]) Object.assign(target, { [key]: {} })
         deepMerge(target[key], source[key])
       } else {
@@ -81,11 +92,39 @@ function deepMerge(target, ...sources) {
   return deepMerge(target, ...sources)
 }
 
+const fileCache = new Map()
+
+/** Resolve path to global/per-user overrides file (Week 6). */
+function getGlobalOverridesPath() {
+  if (process.env.MCP_GLOBAL_OVERRIDES) {
+    return path.resolve(process.env.MCP_GLOBAL_OVERRIDES)
+  }
+  return path.join(os.homedir(), ".mcp", "overrides.json")
+}
+
+/** Load global overrides once per path; uses fileCache. */
+function loadGlobalOverrides() {
+  const absolutePath = getGlobalOverridesPath()
+  return loadJsonSafe(absolutePath)
+}
+
 function loadJsonSafe(absolutePath) {
   if (!fs.existsSync(absolutePath)) return null
+
+  const mtimeMs = fs.statSync(absolutePath).mtimeMs
+
+  if (fileCache.has(absolutePath)) {
+    const cached = fileCache.get(absolutePath)
+    if (cached.mtimeMs === mtimeMs) {
+      return cached.data
+    }
+  }
+
   try {
     const raw = fs.readFileSync(absolutePath, "utf-8")
-    return JSON.parse(raw)
+    const parsed = JSON.parse(raw)
+    fileCache.set(absolutePath, { mtimeMs, data: parsed })
+    return parsed
   } catch (e) {
     console.warn(
       `[MCP WARNING] Failed to parse JSON rule override at ${absolutePath}`,
@@ -174,6 +213,11 @@ function getPackagePolicies(projectType, workspacePath) {
     if (frameworkRules) deepMerge(merged, frameworkRules)
   }
 
+  const globalOverrides = loadGlobalOverrides()
+  if (globalOverrides && globalOverrides.packagePolicies) {
+    deepMerge(merged, globalOverrides.packagePolicies)
+  }
+
   if (workspacePath) {
     const overridesPath = path.join(workspacePath, ".mcp", "overrides.json")
     const overrides = loadJsonSafe(overridesPath)
@@ -206,6 +250,11 @@ function getNamingConventions(projectType, workspacePath) {
     if (frameworkRules) deepMerge(merged, frameworkRules)
   }
 
+  const globalOverrides = loadGlobalOverrides()
+  if (globalOverrides && globalOverrides.namingConventions) {
+    deepMerge(merged, globalOverrides.namingConventions)
+  }
+
   if (workspacePath) {
     const overridesPath = path.join(workspacePath, ".mcp", "overrides.json")
     const overrides = loadJsonSafe(overridesPath)
@@ -236,6 +285,11 @@ function getCodeStandards(projectType, workspacePath) {
     )
     const frameworkRules = loadJsonSafe(frameworkPath)
     if (frameworkRules) deepMerge(merged, frameworkRules)
+  }
+
+  const globalOverrides = loadGlobalOverrides()
+  if (globalOverrides && globalOverrides.codeStandards) {
+    deepMerge(merged, globalOverrides.codeStandards)
   }
 
   if (workspacePath) {

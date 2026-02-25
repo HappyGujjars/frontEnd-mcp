@@ -29,6 +29,18 @@ It contains JSON configuration files that tell AI agents where to place files, w
 | `adaptive` | Detects existing project choice and silently follows it |
 | `ask`      | Pauses and asks user before proceeding                  |
 
+**Examples:**
+
+<<<<<<< Current (Your changes)
+- **strict:** Project uses Zustand but MCP prefers Redux Toolkit → AI blocks and explains that RTK Query requires Redux.
+=======
+- **strict:** Project uses fetch for REST API — MCP prefers axios → AI blocks and explains.
+- **warn:** Project uses Zustand but MCP prefers Redux Toolkit → AI warns and recommends RTK for new code; continues with Zustand if project already uses it.
+>>>>>>> Incoming (Background Agent changes)
+- **warn:** Project uses moment.js → AI uses date-fns for new code and notifies user that moment is deprecated.
+- **adaptive:** Project uses TanStack Router → AI follows it; no message.
+- **ask:** Project uses Sass, MCP prefers Tailwind → AI asks: "Should I use Tailwind for this component? (yes/no)"
+
 ## Files in This Folder
 
 ```
@@ -45,6 +57,8 @@ rules/
 - `GET /auto-context` — includes active rules summary + detected conflicts array
 - `GET /rules` — returns full rules payload for deep inspection
 
+Agents read the `conflicts` array (when present) and act by `conflictMode`: block (strict), notify (warn), follow project (adaptive), or pause and ask (ask).
+
 ## Unknown Package Rule
 
 If a package or tool is **not listed** in `package-policies.json`:
@@ -53,6 +67,21 @@ If a package or tool is **not listed** in `package-policies.json`:
 - AI must **follow the user's choice freely**
 - No warning, no question — just execute
 
+## How to Add a New Rule
+
+1. Choose the right file: architecture (Level 1), package-policies / naming-conventions / code-standards (Level 2).
+2. Add an entry with a `notes` or `reason` field explaining why the rule exists.
+3. Use severity where applicable: `error` (block), `warning` (notify), `info` (context only).
+4. Bump `_meta.version` in that JSON file after editing.
+5. Ensure the new rule does not conflict with other rule files (e.g. architecture vs package-policies).
+
+## How to Add a New Package Category
+
+1. Open `package-policies.json`.
+2. Add a new key under `categories`, e.g. `"myCategory": { "preferred": "...", "conflictMode": "strict"|"warn"|"adaptive"|"ask", "alternatives": [], "forbidden": [], "notes": "..." }`.
+3. If `conflictMode` is `ask`, add `askMessage` in plain language for the user.
+4. Bump `_meta.version` in `package-policies.json`.
+
 ## Week
 
-This folder is created in **Week 1, Day 2**. Rules files are authored in **Week 5**.
+This folder is created in **Week 1, Day 2**. Rules files are authored in **Week 5**. The validation engine (architecture + package scopes) is implemented in **Week 5, Day 1**.
