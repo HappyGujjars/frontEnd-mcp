@@ -6,6 +6,27 @@ All JSON responses include a `version` field (or `_meta.version` for auto-contex
 
 ---
 
+## If you only use `GET /auto-context`
+
+If Cursor (or any client) is given **only** `http://localhost:4000/auto-context`, that one call already returns:
+
+- **Rules** — full architecture and package-policies for the project type and workspace  
+- **Templates list** — id, type, framework, displayName, description for each template (no code)  
+- **Prompt metadata** — path and instructions for the system prompt  
+- **Project type and conflicts**
+
+So for that client:
+
+| Endpoint | Meaning when you already have auto-context |
+|----------|---------------------------------------------|
+| **GET /rules** | **Redundant** — same rules are inside `auto-context.rules`. Kept for clients that only want rules (e.g. a small “rules only” request) or for future query params. |
+| **GET /templates** | **Redundant** — same list is in `auto-context.templates.list`. Kept for clients that only want the template list or for filtering. |
+| **GET /templates/:id** | **Still required** — auto-context does **not** include the full template body (the code pattern, `inputs`, `output`, co-located files). When the agent needs to **scaffold** from a template, it must call `GET /templates/:id` with one of the IDs from the list. |
+
+So the only extra API that adds meaning on top of a single auto-context URL is **GET /templates/:id** — that’s where the actual template content (code + placeholders) lives. The payload would be too large if every template body were embedded in auto-context.
+
+---
+
 ## Endpoints
 
 ### GET /health

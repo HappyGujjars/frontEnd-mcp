@@ -14,6 +14,7 @@ const contextPipeline = require("./core/contextPipeline")
 
 const app = express()
 const PORT = constants.PORT
+const HOSTNAME = constants.HOSTNAME
 
 // ---------------------------------------------------------------------------
 // Parse Workspace Argument
@@ -102,9 +103,6 @@ app.use(cors())
 app.use(express.json())
 app.use(logger.requestLogger)
 
-const logger = require("./services/logger")
-app.use(logger.requestLogger)
-
 // ---------------------------------------------------------------------------
 // Routes
 // ---------------------------------------------------------------------------
@@ -130,10 +128,10 @@ app.use((err, req, res, _next) => {
 // Start server
 // ---------------------------------------------------------------------------
 
-app.listen(PORT, () => {
+app.listen(PORT, HOSTNAME, () => {
   logger.log({
     event: "server_start",
-    url: "http://" + constants.HOST + ":" + PORT,
-    healthCheck: "http://" + constants.HOST + ":" + PORT + "/health",
+    url: constants.HOST + ":" + PORT,
+    healthCheck: constants.HOST + ":" + PORT + "/health",
   })
 })

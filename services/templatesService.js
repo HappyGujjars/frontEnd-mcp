@@ -63,8 +63,18 @@ function init() {
   // Load core agnostic templates
   scanAndLoadDirectory(mcpPaths.templatesDir)
 
-  // Load project-specific templates (hardcoded 'react' for Week 3)
-  scanAndLoadDirectory(mcpPaths.reactAdapterDir + "/templates")
+  // Dynamically load templates from all project-type adapters
+  if (fs.existsSync(mcpPaths.projectTypesDir)) {
+    const entries = fs.readdirSync(mcpPaths.projectTypesDir)
+    for (const entry of entries) {
+      const adapterTemplatesDir = path.join(
+        mcpPaths.projectTypesDir,
+        entry,
+        "templates",
+      )
+      scanAndLoadDirectory(adapterTemplatesDir)
+    }
+  }
 
   console.log(
     `[MCP] Templates loaded — ${templatesMap.size} valid templates found`,

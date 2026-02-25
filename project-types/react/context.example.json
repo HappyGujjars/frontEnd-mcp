@@ -8,7 +8,7 @@
     "status": "static",
     "workspace": {
       "isConfigured": true,
-      "path": "/Users/hardeepsingh/workstation/learn/frontend_mcp",
+      "path": "/data/Workstation/projects/my-react-app",
       "name": "local-mcp",
       "hasPackageJson": true
     }
@@ -328,7 +328,7 @@
     }
   },
   "systemPrompt": {
-    "path": "/Users/hardeepsingh/workstation/learn/frontend_mcp/prompts/AGENT_SYSTEM_PROMPT.md",
+    "path": "/data/Workstation/mcp/frontend_mcp/prompts/AGENT_SYSTEM_PROMPT.md",
     "filename": "AGENT_SYSTEM_PROMPT.md",
     "sizeBytes": 11548,
     "action": "Agents MUST read and follow the instructions in this file."

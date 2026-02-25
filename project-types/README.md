@@ -19,16 +19,41 @@ The core MCP platform is **framework-agnostic**. All framework-specific behavior
 ```
 project-types/
 ├── README.md            → This file
-└── react/               → React adapter (first and primary adapter)
-    ├── README.md        → React-specific notes
+├── react/               → React adapter
+│   ├── README.md
+│   ├── context.example.json
+│   ├── templates/
+│   │   ├── components/         → React component templates
+│   │   ├── forms/              → Formik + Zod form templates
+│   │   └── hooks/              → React custom hook templates
+│   └── prompts/
+│       └── extensions.md
+├── vite/                → Vite adapter
+│   ├── README.md
+│   ├── context.example.json
+│   ├── rules/
+│   │   ├── architecture.json   → Vite-specific overrides (index.html at root, src/main.tsx, import.meta.env)
+│   │   └── package-policies.json → vitest preferred, no jest/webpack
+│   ├── templates/
+│   │   ├── components/         → Vite+React component templates
+│   │   ├── forms/              → Form templates
+│   │   └── hooks/              → Custom hook templates
+│   └── prompts/
+│       └── extensions.md
+└── next/                → Next.js adapter
+    ├── README.md
+    ├── context.example.json
     ├── rules/
-    │   └── architecture.json   → React folder structure rules (overrides global)
+    │   ├── architecture.json   → App Router rules (app/ directory, server/client components)
+    │   └── package-policies.json → next-auth, next-intl, next/image, no react-router-dom
     ├── templates/
-    │   ├── components/         → React-specific component templates
-    │   ├── forms/              → Formik + Zod form templates
-    │   └── hooks/              → React custom hook templates
+    │   ├── components/         → Server and Client component templates
+    │   ├── pages/              → App Router page templates
+    │   ├── api-routes/         → Route Handler templates
+    │   ├── forms/              → Form templates
+    │   └── hooks/              → Client-only hook templates
     └── prompts/
-        └── extensions.md       → React-specific prompt additions
+        └── extensions.md
 ```
 
 ## Adapter Lookup Order (Priority)
@@ -44,9 +69,11 @@ Exception: architecture.json (Level 1) cannot be overridden at any level.
 
 ## Currently Supported Frameworks
 
-| Folder   | Framework | Status                                                 |
-| -------- | --------- | ------------------------------------------------------ |
-| `react/` | React JS  | Planned — Week 1 Day 2 skeleton, full content Week 3–5 |
+| Folder   | Framework | Detection Weight | Status  |
+| -------- | --------- | ---------------- | ------- |
+| `next/`  | Next.js   | 100 (highest)    | Active  |
+| `vite/`  | Vite      | 75               | Active  |
+| `react/` | React     | 50               | Active  |
 
 ## Week
 

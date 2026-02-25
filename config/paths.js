@@ -53,6 +53,8 @@ const paths = {
 
   // Framework adapter roots (Week 4)
   reactAdapterDir: path.join(PROJECT_ROOT, "project-types", "react"),
+  viteAdapterDir: path.join(PROJECT_ROOT, "project-types", "vite"),
+  nextAdapterDir: path.join(PROJECT_ROOT, "project-types", "next"),
 
   // Template sub-dirs
   servicesTemplatesDir: path.join(PROJECT_ROOT, "templates", "services"),
