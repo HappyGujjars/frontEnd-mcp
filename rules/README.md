@@ -16,7 +16,7 @@ It contains JSON configuration files that tell AI agents where to place files, w
 
 ### Level 2 — Policy-Based Authority (enforced only if defined here)
 
-- **Files:** `package-policies.json`, `naming-conventions.json`, `code-standards.json`
+- **Files:** `package-policies.json`, `naming-conventions.json`, `code-standards.json`, `tailwind-standards.json`
 - Governs: package choices, naming rules, code quality standards
 - If a package/tool is NOT listed → AI follows user freely, no interference
 
@@ -49,7 +49,8 @@ rules/
 ├── architecture.json          → Level 1: Folder structure and file placement rules (Week 5)
 ├── package-policies.json      → Level 2: Package conflict modes and preferences (Week 5)
 ├── naming-conventions.json    → Level 2: File, component, function, variable naming (Week 5)
-└── code-standards.json        → Level 2: Code patterns, anti-patterns, TS standards (Week 5)
+├── code-standards.json        → Level 2: Code patterns, anti-patterns, TS standards (Week 5)
+└── tailwind-standards.json    → Level 2: Tailwind specific design system & utility rules
 ```
 
 ## How AI Agents Consume Rules

@@ -1,10 +1,10 @@
 {
   "_meta": {
-    "version": "0.2.0",
+    "version": "0.3.0",
     "authority": "level-2",
     "description": "Package conflict modes and preferred library policies. Level 2 = policy-based, only enforced if the package is listed here. Unknown packages = follow user freely.",
-    "updatedAt": "2026-02-24",
-    "week": "Week 1 Day 3 skeleton — full 16 categories authored in Week 5",
+    "updatedAt": "2026-04-01",
+    "week": "Updated: Zod validation now strict (mandatory), zod-formik-adapter added.",
     "conflictModes": {
       "strict": "Refuse to use the non-standard package. Block and explain why.",
       "warn": "Use MCP-preferred package for new code. Notify user of the conflict.",
@@ -79,15 +79,25 @@
       "preferredPattern": "useFormik hook (not <Formik> component wrapper)",
       "alternatives": ["react-hook-form"],
       "forbidden": [],
-      "notes": "Formik with useFormik hook is the preferred pattern. react-hook-form is an acceptable alternative. If project already uses either, follow the project (adaptive within warn)."
+      "requiredCompanions": ["zod", "zod-formik-adapter"],
+      "notes": "Formik with useFormik hook is the preferred pattern. react-hook-form is an acceptable alternative. Every form MUST use Zod for validation via zod-formik-adapter — no exceptions. If project already uses either form library, follow the project (adaptive within warn), but Zod validation is still mandatory."
     },
 
     "validation": {
       "preferred": "zod",
-      "conflictMode": "warn",
-      "alternatives": ["yup"],
-      "forbidden": [],
-      "notes": "Zod for TypeScript-first validation. Yup is acceptable (pairs well with Formik). If project uses yup, continue using yup."
+      "conflictMode": "strict",
+      "alternatives": [],
+      "forbidden": [
+        {
+          "package": "yup",
+          "blockMessage": "Yup is no longer an acceptable alternative. Zod is the mandatory validation library for all new code. Zod provides TypeScript-first type inference via z.infer, which ensures form types and API types are always in sync. Migrate existing Yup schemas to Zod."
+        },
+        {
+          "package": "joi",
+          "blockMessage": "Joi is a server-side validation library not suitable for frontend use. Use Zod for all client-side and shared validation."
+        }
+      ],
+      "notes": "Zod is MANDATORY for all validation in new code. It serves as the single source of truth: the same Zod schema validates form input (via zod-formik-adapter), validates API request data (via Schema.parse() in RTK mutations), and validates API responses (via Schema.parse() in transformResponse). Types are always inferred with z.infer — never manually duplicated."
     },
 
     "dateHandling": {

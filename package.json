@@ -12,6 +12,7 @@
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "bin": {
+    "frontend-mcp": "./bin/mcp-stdio.js",
     "mcp-init": "./bin/generate-context.js"
   },
   "keywords": [],

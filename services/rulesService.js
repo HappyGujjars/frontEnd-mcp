@@ -143,6 +143,7 @@ const architectureRules = loadRuleFile("architecture.json")
 const packagePolicies = loadRuleFile("package-policies.json")
 const namingConventions = loadRuleFile("naming-conventions.json")
 const codeStandards = loadRuleFile("code-standards.json")
+const tailwindStandards = loadRuleFile("tailwind-standards.json")
 
 // ---------------------------------------------------------------------------
 // Public internal API
@@ -162,6 +163,7 @@ function getRules(projectType, workspacePath) {
     packagePolicies: getPackagePolicies(projectType, workspacePath),
     namingConventions: getNamingConventions(projectType, workspacePath),
     codeStandards: getCodeStandards(projectType, workspacePath),
+    tailwind: getTailwindStandards(projectType, workspacePath),
   }
 }
 
@@ -304,6 +306,43 @@ function getCodeStandards(projectType, workspacePath) {
 }
 
 /**
+ * Returns the tailwind standards.
+ *
+ * @param {string} projectType
+ * @param {string} workspacePath
+ * @returns {object}
+ */
+function getTailwindStandards(projectType, workspacePath) {
+  const merged = deepMerge({}, JSON.parse(JSON.stringify(tailwindStandards)))
+
+  if (projectType && projectType !== "unknown") {
+    const frameworkPath = path.join(
+      paths.projectTypesDir,
+      projectType,
+      "rules",
+      "tailwind-standards.json",
+    )
+    const frameworkRules = loadJsonSafe(frameworkPath)
+    if (frameworkRules) deepMerge(merged, frameworkRules)
+  }
+
+  const globalOverrides = loadGlobalOverrides()
+  if (globalOverrides && globalOverrides.tailwind) {
+    deepMerge(merged, globalOverrides.tailwind)
+  }
+
+  if (workspacePath) {
+    const overridesPath = path.join(workspacePath, ".mcp", "overrides.json")
+    const overrides = loadJsonSafe(overridesPath)
+    if (overrides && overrides.tailwind) {
+      deepMerge(merged, overrides.tailwind)
+    }
+  }
+
+  return merged
+}
+
+/**
  * Returns the conflict mode for a specific package category.
  * If the category is not listed → returns null (= follow user freely).
  *
@@ -336,12 +375,14 @@ function getRuleVersions(projectType, workspacePath) {
   const pkgPol = getPackagePolicies(projectType, workspacePath)
   const namingConv = getNamingConventions(projectType, workspacePath)
   const codeStds = getCodeStandards(projectType, workspacePath)
+  const tailwindStds = getTailwindStandards(projectType, workspacePath)
 
   return {
     architectureVersion: arch._meta?.version ?? "unknown",
     packagePoliciesVersion: pkgPol._meta?.version ?? "unknown",
     namingConventionsVersion: namingConv._meta?.version ?? "unknown",
     codeStandardsVersion: codeStds._meta?.version ?? "unknown",
+    tailwindVersion: tailwindStds._meta?.version ?? "unknown",
   }
 }
 
@@ -355,6 +396,7 @@ module.exports = {
   getPackagePolicies,
   getNamingConventions,
   getCodeStandards,
+  getTailwindStandards,
   getConflictModeForCategory,
   getRuleVersions,
 }

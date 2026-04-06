@@ -87,8 +87,8 @@ function startHttpServer() {
     const env = {
       ...process.env,
       WORKSPACE_PATH: process.env.WORKSPACE_PATH || "",
-      SCHEME: SCHEME,
-      HOST: BASE_URL,
+      SCHEME: process.env.SCHEME || "http",
+      HOST: HOST,
       PORT: String(PORT),
     }
     const child = spawn(process.execPath, [SERVER_SCRIPT], {
