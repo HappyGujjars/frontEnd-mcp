@@ -2,6 +2,7 @@
 
 const fs = require("fs")
 const path = require("path")
+const logger = require("./logger")
 
 // ---------------------------------------------------------------------------
 // packageReader — Project Intelligence Layer (Week 4, Day 1)
@@ -105,10 +106,7 @@ function readPackageJson(workspacePath) {
 
     return cachedPackageData
   } catch (error) {
-    console.warn(
-      `[MCP WARNING] Failed to parse package.json at ${pkgPath}:`,
-      error.message,
-    )
+    logger.logError({ event: "package_json_parse_failed", path: pkgPath }, error)
     return null
   }
 }

@@ -3,6 +3,7 @@
 const path = require("path")
 const os = require("os")
 const paths = require("../config/paths")
+const constants = require("../config/constants")
 
 // ---------------------------------------------------------------------------
 // rulesService — In-memory rules loader
@@ -50,6 +51,7 @@ function loadRuleFile(filename) {
 }
 
 const fs = require("fs")
+const logger = require("./logger")
 
 function isObject(item) {
   return item && typeof item === "object" && !Array.isArray(item)
@@ -126,9 +128,9 @@ function loadJsonSafe(absolutePath) {
     fileCache.set(absolutePath, { mtimeMs, data: parsed })
     return parsed
   } catch (e) {
-    console.warn(
-      `[MCP WARNING] Failed to parse JSON rule override at ${absolutePath}`,
-      e.message,
+    logger.logError(
+      { event: "rule_override_parse_failed", path: absolutePath },
+      e,
     )
     return null
   }
@@ -176,9 +178,9 @@ function getRules(projectType, workspacePath) {
  * @returns {object}
  */
 function getArchitectureRules(projectType, workspacePath) {
-  const merged = deepMerge({}, JSON.parse(JSON.stringify(architectureRules)))
+  const merged = deepMerge({}, structuredClone(architectureRules))
 
-  if (projectType && projectType !== "unknown") {
+  if (projectType && projectType !== constants.PROJECT_TYPES.UNKNOWN) {
     const frameworkPath = path.join(
       paths.projectTypesDir,
       projectType,
@@ -202,9 +204,9 @@ function getArchitectureRules(projectType, workspacePath) {
  * @returns {object}
  */
 function getPackagePolicies(projectType, workspacePath) {
-  const merged = deepMerge({}, JSON.parse(JSON.stringify(packagePolicies)))
+  const merged = deepMerge({}, structuredClone(packagePolicies))
 
-  if (projectType && projectType !== "unknown") {
+  if (projectType && projectType !== constants.PROJECT_TYPES.UNKNOWN) {
     const frameworkPath = path.join(
       paths.projectTypesDir,
       projectType,
@@ -239,9 +241,9 @@ function getPackagePolicies(projectType, workspacePath) {
  * @returns {object}
  */
 function getNamingConventions(projectType, workspacePath) {
-  const merged = deepMerge({}, JSON.parse(JSON.stringify(namingConventions)))
+  const merged = deepMerge({}, structuredClone(namingConventions))
 
-  if (projectType && projectType !== "unknown") {
+  if (projectType && projectType !== constants.PROJECT_TYPES.UNKNOWN) {
     const frameworkPath = path.join(
       paths.projectTypesDir,
       projectType,
@@ -276,9 +278,9 @@ function getNamingConventions(projectType, workspacePath) {
  * @returns {object}
  */
 function getCodeStandards(projectType, workspacePath) {
-  const merged = deepMerge({}, JSON.parse(JSON.stringify(codeStandards)))
+  const merged = deepMerge({}, structuredClone(codeStandards))
 
-  if (projectType && projectType !== "unknown") {
+  if (projectType && projectType !== constants.PROJECT_TYPES.UNKNOWN) {
     const frameworkPath = path.join(
       paths.projectTypesDir,
       projectType,
@@ -313,9 +315,9 @@ function getCodeStandards(projectType, workspacePath) {
  * @returns {object}
  */
 function getTailwindStandards(projectType, workspacePath) {
-  const merged = deepMerge({}, JSON.parse(JSON.stringify(tailwindStandards)))
+  const merged = deepMerge({}, structuredClone(tailwindStandards))
 
-  if (projectType && projectType !== "unknown") {
+  if (projectType && projectType !== constants.PROJECT_TYPES.UNKNOWN) {
     const frameworkPath = path.join(
       paths.projectTypesDir,
       projectType,

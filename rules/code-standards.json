@@ -259,5 +259,33 @@
       "rule": "RTK Query mutations with 'unknown' or 'any' type parameters are forbidden. All mutation input/output types must be inferred from Zod schemas.",
       "notes": "Untyped mutations bypass compile-time safety and Zod validation."
     }
+  },
+  "zodSync": {
+    "_description": "Zod-Sync Bridge — full-stack schema synchronization. Backend Zod DTOs are the single source of truth for all validation on both frontend and backend.",
+    "noManualFrontendValidation": {
+      "level": "error",
+      "rule": "Frontend validation schemas MUST NOT be written manually. Always import from shared/generated/zod-schemas.ts which is auto-generated from the backend Swagger.",
+      "notes": "Manual schemas create duplication and drift from backend rules over time."
+    },
+    "zodResolverRequired": {
+      "level": "error",
+      "rule": "All React Hook Form instances MUST use zodResolver from @hookform/resolvers/zod. No other resolver (yup, valibot, manual) is allowed.",
+      "notes": "zodResolver ties form validation directly to the backend-derived Zod schema."
+    },
+    "inferredTypesOnly": {
+      "level": "error",
+      "rule": "TypeScript types for form values and API payloads MUST use z.infer<typeof Schema>. Never write interface or type declarations manually for DTO shapes.",
+      "notes": "z.infer ensures type safety is always in sync with the Zod schema."
+    },
+    "syncBeforeFrontend": {
+      "level": "error",
+      "rule": "Run 'npm run sync-schemas' after every backend DTO change BEFORE touching any frontend form or API call.",
+      "notes": "Stale generated schemas cause silent type mismatches at runtime."
+    },
+    "sharedFolderImportOnly": {
+      "level": "error",
+      "rule": "Form schemas must be imported from 'shared/generated/zod-schemas' only. Importing from backend src/ or writing local schema files is forbidden.",
+      "notes": "Direct backend imports would couple frontend build to backend source."
+    }
   }
 }

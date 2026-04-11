@@ -3,9 +3,11 @@
 const fs = require("fs")
 const path = require("path")
 const mcpPaths = require("../config/paths")
+const logger = require("./logger")
 
 // In-memory cache of templates
 const templatesMap = new Map()
+const invalidTemplates = []
 
 /**
  * Validates a loaded JSON template against the SCHEMA requirements
@@ -42,13 +44,10 @@ function scanAndLoadDirectory(dirPath) {
         if (validateTemplate(parsed)) {
           templatesMap.set(parsed.id, parsed)
         } else {
-          console.error(`[MCP ERROR] Invalid template schema in: ${fullPath}`)
+          invalidTemplates.push({ path: fullPath, reason: "invalid_schema" })
         }
       } catch (err) {
-        console.error(
-          `[MCP ERROR] Failed to parse template file: ${fullPath}`,
-          err,
-        )
+        invalidTemplates.push({ path: fullPath, reason: err.message })
       }
     }
   }
@@ -59,6 +58,7 @@ function scanAndLoadDirectory(dirPath) {
  */
 function init() {
   templatesMap.clear()
+  invalidTemplates.length = 0
 
   // Load core agnostic templates
   scanAndLoadDirectory(mcpPaths.templatesDir)
@@ -76,9 +76,19 @@ function init() {
     }
   }
 
-  console.log(
-    `[MCP] Templates loaded — ${templatesMap.size} valid templates found`,
-  )
+  logger.log({
+    event: "templates_loaded",
+    count: templatesMap.size,
+    invalidCount: invalidTemplates.length,
+  })
+
+  if (invalidTemplates.length > 0) {
+    logger.logError({
+      event: "templates_invalid",
+      count: invalidTemplates.length,
+      files: invalidTemplates.map((t) => t.path).join(", "),
+    })
+  }
 }
 
 /**

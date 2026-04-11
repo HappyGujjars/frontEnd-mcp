@@ -17,6 +17,25 @@ const CACHE_TTL_MS = 30 * 1000 // 30s
 let contextCache = { key: null, payload: null, expiresAt: 0 }
 
 /**
+ * Returns cached value for key if still valid; otherwise calls build() and caches result.
+ *
+ * @template T
+ * @param {string} key
+ * @param {number} ttlMs
+ * @param {() => T} build
+ * @returns {T}
+ */
+function withCache(key, ttlMs, build) {
+  const now = Date.now()
+  if (contextCache.key === key && contextCache.payload && contextCache.expiresAt > now) {
+    return contextCache.payload
+  }
+  const payload = build()
+  contextCache = { key, payload, expiresAt: now + ttlMs }
+  return payload
+}
+
+/**
  * Builds and returns the structured context payload.
  * Uses a short TTL cache when workspace + projectType are unchanged.
  * When options.intent is provided (e.g. "vite-react", "next"), uses that
@@ -34,28 +53,31 @@ function generate(options = {}) {
   const projectType = resolvedType
   const workspaceMeta = workspaceService.getWorkspaceMeta()
   const cacheKey = `${workspaceMeta.path || ""}:${projectType}:${intent || "detected"}`
-  const now = Date.now()
-  if (
-    contextCache.key === cacheKey &&
-    contextCache.payload &&
-    contextCache.expiresAt > now
-  ) {
-    return contextCache.payload
-  }
 
+  return withCache(cacheKey, CACHE_TTL_MS, () => buildPayload(projectType, workspaceMeta))
+}
+
+/**
+ * Assembles the full context payload from services.
+ * Called only when cache is invalid.
+ *
+ * @param {string} projectType
+ * @param {object} workspaceMeta
+ * @returns {object}
+ */
+function buildPayload(projectType, workspaceMeta) {
   const ruleVersions = rulesService.getRuleVersions(
     projectType,
     workspaceMeta.path,
   )
   const promptMeta = promptsService.getPromptMetadata()
-
   const filteredTemplates = templatesService.getAllTemplates(projectType)
   const conflicts = conflictResolver.getConflicts(
     workspaceMeta.path,
     projectType,
   )
 
-  const payload = {
+  return {
     _meta: {
       version: constants.MCP_VERSION,
       generatedAt: new Date().toISOString(),
@@ -94,13 +116,6 @@ function generate(options = {}) {
       action: "Agents MUST read and follow the instructions in this file.",
     },
   }
-
-  contextCache = {
-    key: cacheKey,
-    payload,
-    expiresAt: Date.now() + CACHE_TTL_MS,
-  }
-  return payload
 }
 
 module.exports = {

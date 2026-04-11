@@ -2,6 +2,7 @@
 
 const fs = require("fs")
 const path = require("path")
+const logger = require("./logger")
 
 // ---------------------------------------------------------------------------
 // workspaceService — Workspace Awareness Logic (Week 2, Day 2)
@@ -28,26 +29,23 @@ let workspaceMeta = {
  */
 function init(workspacePath) {
   if (!workspacePath) {
-    console.log(
-      "[MCP] No target workspace provided. Run with --workspace=/path or WORKSPACE_PATH=/path",
-    )
+    logger.log({
+      event: "workspace_not_configured",
+      hint: "Run with --workspace=/path or WORKSPACE_PATH=/path",
+    })
     return
   }
 
   const absolutePath = path.resolve(workspacePath)
 
   if (!fs.existsSync(absolutePath)) {
-    console.warn(
-      `[MCP WARNING] Provided workspace path does not exist: ${absolutePath}`,
-    )
+    logger.logError({ event: "workspace_not_found", path: absolutePath })
     return
   }
 
   const stat = fs.statSync(absolutePath)
   if (!stat.isDirectory()) {
-    console.warn(
-      `[MCP WARNING] Provided workspace path is not a directory: ${absolutePath}`,
-    )
+    logger.logError({ event: "workspace_not_directory", path: absolutePath })
     return
   }
 
@@ -67,15 +65,15 @@ function init(workspacePath) {
         workspaceMeta.name = pkg.name // Use project name from package.json if available
       }
     } catch (e) {
-      console.warn(
-        `[MCP WARNING] Could not parse package.json in ${absolutePath}`,
-      )
+      logger.logError({ event: "workspace_pkg_parse_failed", path: absolutePath }, e)
     }
   }
 
-  console.log(
-    `[MCP] Target workspace linked: ${workspaceMeta.name} (${absolutePath})`,
-  )
+  logger.log({
+    event: "workspace_linked",
+    name: workspaceMeta.name,
+    path: absolutePath,
+  })
 }
 
 /**

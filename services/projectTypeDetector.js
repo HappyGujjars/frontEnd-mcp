@@ -4,6 +4,7 @@ const fs = require("fs")
 const path = require("path")
 const constants = require("../config/constants")
 const packageReader = require("./packageReader")
+const logger = require("./logger")
 
 // ---------------------------------------------------------------------------
 // projectTypeDetector — Framework Intelligence Engine (Week 4, Day 2)
@@ -43,10 +44,7 @@ function init() {
             registry.push(detector)
           }
         } catch (e) {
-          console.warn(
-            `[MCP WARNING] Failed to load detector strategy: ${file}`,
-            e.message,
-          )
+          logger.logError({ event: "detector_load_failed", file }, e)
         }
       }
     }
@@ -55,9 +53,10 @@ function init() {
   // Sort descending by weight so the most specific frameworks run first
   registry.sort((a, b) => b.weight - a.weight)
 
-  console.log(
-    `[MCP] Intelligence engine initialized — Loaded ${registry.length} framework detector(s)`,
-  )
+  logger.log({
+    event: "detector_engine_initialized",
+    detectors: registry.length,
+  })
 }
 
 /**

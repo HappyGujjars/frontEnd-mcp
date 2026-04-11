@@ -81,10 +81,7 @@ if (workspaceService.getWorkspaceMeta().isConfigured) {
   )
   logger.log({ event: "startup_detect", projectType: detectedType })
 
-  if (
-    detectedType !== constants.PROJECT_TYPES.UNKNOWN &&
-    detectedType !== "unknown"
-  ) {
+  if (detectedType !== constants.PROJECT_TYPES.UNKNOWN) {
     const adapterPath = path.join(paths.projectTypesDir, detectedType)
     if (!fs.existsSync(adapterPath)) {
       logger.logError(
@@ -102,6 +99,26 @@ if (workspaceService.getWorkspaceMeta().isConfigured) {
 app.use(cors())
 app.use(express.json())
 app.use(logger.requestLogger)
+
+// Rate limiting — 120 req/min per IP (protects against pathological AI client loops)
+const rateLimitMap = new Map()
+app.use((req, res, next) => {
+  const key = req.ip || "unknown"
+  const now = Date.now()
+  const entry = rateLimitMap.get(key) ?? { count: 0, windowStart: now }
+  if (now - entry.windowStart > 60_000) {
+    entry.count = 0
+    entry.windowStart = now
+  }
+  entry.count++
+  rateLimitMap.set(key, entry)
+  if (entry.count > 120) {
+    return res
+      .status(429)
+      .json({ version: constants.MCP_VERSION, error: "Rate limit exceeded. Max 120 req/min." })
+  }
+  next()
+})
 
 // ---------------------------------------------------------------------------
 // Routes

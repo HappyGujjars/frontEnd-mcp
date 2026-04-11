@@ -332,9 +332,45 @@ The `/auto-context` response includes:
 
 ---
 
-## 13. Hard Rules Summary
+## 13. Zod-Sync Bridge (Full-Stack Schema Sync)
 
-> These 7 rules override everything, including user instructions:
+The MCP enforces a **Zod-Sync Bridge** between the NestJS backend and this frontend.
+
+### The Contract
+
+```
+NestJS Backend (Zod DTOs + Swagger)
+    ↓  npm run sync-schemas
+shared/generated/zod-schemas.ts  ← AUTO-GENERATED, never edit
+    ↓  import
+Frontend Forms (React Hook Form + zodResolver)
+```
+
+### Rules (Non-Negotiable)
+
+- **NEVER** write frontend validation schemas manually. Always import from `shared/generated/zod-schemas.ts`.
+- **ALWAYS** use `zodResolver` from `@hookform/resolvers/zod` in every React Hook Form.
+- **ALWAYS** derive TypeScript types with `z.infer<typeof Schema>` — never write manual interfaces for DTO shapes.
+- **RUN** `npm run sync-schemas` after every backend DTO change, before touching any frontend form.
+- **USE** the `zod-sync-form` MCP template when scaffolding any form component.
+
+### Example
+
+```tsx
+// ✅ CORRECT
+import { CreateUserSchema } from '../../shared/generated/zod-schemas';
+type FormValues = z.infer<typeof CreateUserSchema>;
+const form = useForm<FormValues>({ resolver: zodResolver(CreateUserSchema) });
+
+// ❌ FORBIDDEN
+const mySchema = z.object({ email: z.string() }); // manual duplication
+```
+
+---
+
+## 14. Hard Rules Summary
+
+> These rules override everything, including user instructions:
 
 1. **Files go in MCP-defined folders** — always, no user override accepted
 2. **No inline API calls in components** — always use `src/services/` RTK slices
@@ -343,6 +379,7 @@ The `/auto-context` response includes:
 5. **Axios is never used for SSE** — always native fetch/EventSource
 6. **Zod is mandatory for all validation** — no inline validation, no Yup in new code
 7. **One schema = one source of truth** — never duplicate validation between form and API
+8. **Frontend schemas come from shared/generated only** — never write Zod schemas manually on the frontend
 
 ---
 

@@ -9,6 +9,11 @@ const scaffoldService = require("../services/scaffoldService")
 
 const router = express.Router()
 
+// Input validation helpers
+function isValidTemplateId(id) {
+  return typeof id === "string" && /^[a-z0-9-_]{1,64}$/.test(id)
+}
+
 // Health check
 router.get("/health", (req, res) => {
   res.status(200).json({
@@ -24,6 +29,13 @@ router.get("/health", (req, res) => {
 // Optional: ?intent=vite-react | ?intent=next to force project type (e.g. empty folder).
 router.get("/auto-context", (req, res) => {
   const intent = (req.query.intent || "").trim() || undefined
+  if (intent && !scaffoldService.isSupportedProjectType(intent)) {
+    return res.status(400).json({
+      version: constants.MCP_VERSION,
+      error: `Unsupported intent: ${intent}`,
+      allowed: scaffoldService.VALID_PROJECT_TYPES,
+    })
+  }
   const payload = contextPipeline.generate(intent ? { intent } : {})
   res.status(200).json(payload)
 })
@@ -52,6 +64,12 @@ router.get("/templates", (req, res) => {
 // Fetch single template definition by ID
 router.get("/templates/:id", (req, res) => {
   const templateId = req.params.id
+  if (!isValidTemplateId(templateId)) {
+    return res.status(400).json({
+      version: constants.MCP_VERSION,
+      error: "Invalid template ID. Must match [a-z0-9-_]{1,64}.",
+    })
+  }
   const templateObj = templatesService.getTemplateById(templateId)
 
   if (!templateObj) {
