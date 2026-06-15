@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js",
+    "build": "node -e \"console.log('No build step required for this Node MCP project.')\"",
     "lint": "eslint .",
     "format": "prettier --write .",
     "generate:context": "node bin/generate-context.js",
@@ -26,6 +27,7 @@
     "express": "^5.2.1"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "eslint": "^10.0.2",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.5",
